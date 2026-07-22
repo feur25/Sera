@@ -1,4 +1,4 @@
-use super::common::{data_bounds, draw_main_axes, finalize, layout, open, right_histogram, top_histogram};
+use super::common::{data_bounds, draw_main_axes, draw_marginals, finalize, layout, open};
 use super::config::JointConfig;
 use crate::plot::statistical::common::{hex6, push_b, push_f2};
 use crate::plot::statistical::heatmap::common::colorscale_color;
@@ -55,7 +55,6 @@ pub fn render(cfg: &JointConfig) -> String {
         }
     }
 
-    top_histogram(&mut f, &l, &bounds, cfg.x_values, cfg.bins, cfg.point_hex);
-    right_histogram(&mut f, &l, &bounds, cfg.y_values, cfg.bins, cfg.point_hex);
+    draw_marginals(&mut f, &l, &bounds, cfg.x_values, cfg.y_values, cfg.marginal, cfg.bins, cfg.point_hex);
     finalize(f, cfg)
 }
