@@ -83,10 +83,12 @@ pub fn group_values(cats: &[String], vals: &[f64]) -> (Vec<String>, Vec<Vec<f64>
     let n = cats.len().min(vals.len());
     let mut keys: Vec<String> = Vec::new();
     let mut groups: Vec<Vec<f64>> = Vec::new();
+    let mut index: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
     for i in 0..n {
-        match keys.iter().position(|c| c == &cats[i]) {
-            Some(p) => groups[p].push(vals[i]),
+        match index.get(cats[i].as_str()) {
+            Some(&p) => groups[p].push(vals[i]),
             None => {
+                index.insert(cats[i].as_str(), keys.len());
                 keys.push(cats[i].clone());
                 groups.push(vec![vals[i]]);
             }
