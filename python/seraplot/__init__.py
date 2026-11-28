@@ -221,21 +221,8 @@ def _(first, kwargs):
     return merged
 
 
-_NATIVE_PUSH_BUILDERS = frozenset({
-    "build_bar",
-    "build_heatmap",
-    "build_candlestick",
-    "build_icicle",
-    "build_line",
-    "build_line_chart",
-    "build_area_chart",
-    "build_scatter_chart",
-    "build_bubble",
-})
-
-
 def _make_fn(name):
-    native = name in _NATIVE_PUSH_BUILDERS
+    native = name.startswith("build_")
 
     def _fn(*args, **kwargs):
         if len(args) > 1:
