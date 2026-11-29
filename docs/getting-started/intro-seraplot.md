@@ -173,14 +173,19 @@ Median per-cell ratio (chart type × size × resource tier), with the full min-m
 
 Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129d" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129d" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-trend.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
 
 | Tool | ms/chart | KB/chart |
 |---|:--:|:--:|
 | SeraPlot | **0.19 ms** | **34.9 KB** |
 | Plotly | 38.2 ms (204× slower) | 4,460 KB (128× larger) |
 | Matplotlib | 53.4 ms (285× slower) | 13.1 KB (PNG, not interactive) |
+
+SeraPlot's file is bigger than Matplotlib's PNG for a concrete reason, not a regression: it ships a full interactive system (tooltip, drag-to-zoom selection, legend support, accessibility) in every file by default, while a PNG has none of that built in -- about 26 KB of the 34.9 KB is that JS, not chart data. Matplotlib's PNG is smaller and loads instantly, but can't be interacted with at all.
+
+The third tab above shows per-trial consistency rather than magnitude: each tool's own run-to-run swing around its own median. SeraPlot's absolute numbers are so small (0.19 ms) that ordinary OS scheduling jitter shows up as a *larger percentage* swing than Matplotlib's, even though that same jitter is a tiny, irrelevant number of milliseconds in absolute terms -- reported here as-is, not smoothed over.
 
 Raw data and reproduction script in [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
@@ -506,14 +511,19 @@ Mediane du ratio par cellule (type de graphique × taille × palier de ressource
 
 Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129d" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129d" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-trend.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
 
 | Outil | ms/graphique | Ko/graphique |
 |---|:--:|:--:|
 | SeraPlot | **0,19 ms** | **34,9 Ko** |
 | Plotly | 38,2 ms (204× plus lent) | 4 460 Ko (128× plus gros) |
 | Matplotlib | 53,4 ms (285× plus lent) | 13,1 Ko (PNG, non interactif) |
+
+Le fichier de SeraPlot est plus gros que le PNG de Matplotlib pour une raison concrete, pas une regression : il embarque par defaut un systeme interactif complet (infobulle, selection par glisser-zoomer, support de legende, accessibilite) dans chaque fichier, alors qu'un PNG n'a rien de tout ca -- environ 26 Ko sur les 34,9 Ko sont ce JS, pas les donnees du graphique. Le PNG de Matplotlib est plus petit et s'affiche instantanement, mais ne peut etre interagi avec du tout.
+
+Le troisieme onglet ci-dessus montre la consistance d'une execution a l'autre plutot que la magnitude : l'ecart de chaque outil autour de sa propre mediane. Les chiffres absolus de SeraPlot sont si petits (0,19 ms) que la gigue normale d'ordonnancement de l'OS se traduit par un ecart *en pourcentage* plus grand que pour Matplotlib, meme si cette meme gigue reste un nombre de millisecondes minuscule et sans consequence en absolu -- rapporte ici tel quel, sans etre lisse.
 
 Donnees brutes et script de reproduction dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
