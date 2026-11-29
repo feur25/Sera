@@ -19,5 +19,5 @@ Documentation = "https://feur25.github.io/Sera/"
 Issues = "https://github.com/feur25/Sera/issues"
 
 [tool.maturin]
-features = ["python", "webapp", "sysmon", "telemetry-http"]
+features = ["python", "webapp", "sysmon", "telemetry-http", "resvg"]
 python-source = "python"

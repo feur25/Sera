@@ -374,6 +374,32 @@ impl Chart {
 
     #[sera_doc(
         category = "chart_method",
+        file = "charts/export.md",
+        en = "Rasterizes the chart's SVG to a PNG file, natively in Rust (no browser involved). Not available for 3D/WebGL charts, which have no SVG to rasterize.",
+        fr = "Rasterise le SVG du graphique en fichier PNG, nativement en Rust (sans navigateur). Indisponible pour les graphiques 3D/WebGL, qui n'ont pas de SVG a rasteriser.",
+        aliases("save_png", "png_export", "write_png", "to_png"),
+        param(
+            name = "path",
+            ty = "str",
+            en = "Destination .png file path.",
+            fr = "Chemin du fichier .png de destination."
+        ),
+        param(
+            name = "scale",
+            ty = "float",
+            en = "Resolution multiplier (2.0 renders at double size for crisp high-DPI output).",
+            fr = "Multiplicateur de resolution (2.0 rend en taille double pour un rendu net en haute densite)."
+        )
+    )]
+    #[sera_sig(path, scale = 2.0)]
+    #[sera_wasm_skip]
+    pub fn export_png(&self, path: &str, scale: f64) -> Result<(), String> {
+        let svg = self.to_svg().ok_or_else(|| "No SVG in chart (3D/WebGL charts have no SVG to rasterize)".to_string())?;
+        super::png_raster::rasterize_svg_to_png_file(&svg, path, scale)
+    }
+
+    #[sera_doc(
+        category = "chart_method",
         aliases("set_font", "font_family"),
         file = "charts/chart.md",
         en = "Sets the font family for all SVG text and body text in the chart.",

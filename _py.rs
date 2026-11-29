@@ -766,28 +766,9 @@ impl crate::Chart {
     }
 
     #[pyo3(name = "export_png", signature = (path, scale = 2.0))]
-    fn py_export_png(&self, py: Python<'_>, path: &str, scale: f64) -> PyResult<()> {
-        let h = &self.html;
-        let start = h
-            .find("<svg")
-            .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("No SVG in chart"))?;
-        let end = h
-            .rfind("</svg>")
-            .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("Malformed SVG"))?
-            + 6;
-        let svg = h[start..end].to_string();
-        match py.import_bound("cairosvg") {
-            Ok(m) => {
-                let kw = PyDict::new_bound(py);
-                kw.set_item("write_to", path)?;
-                kw.set_item("scale", scale)?;
-                m.call_method("svg2png", (svg.as_str(),), Some(&kw))?;
-                Ok(())
-            }
-            Err(_) => Err(pyo3::exceptions::PyImportError::new_err(
-                "PNG export requires cairosvg: pip install cairosvg",
-            )),
-        }
+    fn py_export_png(&self, path: &str, scale: f64) -> PyResult<()> {
+        self.export_png(path, scale)
+            .map_err(pyo3::exceptions::PyValueError::new_err)
     }
 
     #[pyo3(name = "save")]
