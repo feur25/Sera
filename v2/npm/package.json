@@ -1,9 +1,12 @@
 {
   "name": "seraplot",
-  "version": "2.8.7",
+  "version": "2.8.9",
   "description": "High-performance data visualization -- HTML charts via Rust WASM, 60+ chart families and 400+ variants discovered live from the engine's own registry",
   "main": "index.js",
   "types": "index.d.ts",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "prepack": "node -e \"const fs=require('fs');try{fs.unlinkSync('pkg/.gitignore')}catch(e){}\""
   },
