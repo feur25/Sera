@@ -135,7 +135,7 @@ impl Chart {
     )]
     pub fn no_hover(&self) -> Chart {
         let html = crate::html::hover::inject_before_head(&self.html, "<style>#sp-tip{display:none!important}div[id^=\"sptip\"]{display:none!important}[data-idx]{pointer-events:none!important}[data-idx]:hover{filter:none!important}.c3t.v{opacity:0!important;pointer-events:none!important}</style></head>");
-        let html = crate::html::hover::inject_before_body(&html, "<script>document.querySelectorAll('canvas[id^=\"spcv\"]').forEach(function(c){c.parentNode.replaceChild(c.cloneNode(true),c);});</script></body>");
+        let html = crate::html::hover::inject_before_body(&html, "<script>window.__sp_no_select__=true;document.querySelectorAll('canvas[id^=\"spcv\"]').forEach(function(c){c.parentNode.replaceChild(c.cloneNode(true),c);});</script></body>");
         self.propagate(html)
     }
 

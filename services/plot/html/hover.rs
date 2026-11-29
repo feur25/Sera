@@ -603,6 +603,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){
 var st=Math.min(14,650/Math.max(els.length,1));els.forEach(function(el,i){el.style.animation='';el.style.animationDelay=(i*st)+'ms';});});});}
 var ov=wrap.querySelector('.sp-sel-ov');var panel=wrap.querySelector('.sp-cpanel');
 wrap.addEventListener('mousedown',function(e){
+ if(window.__sp_no_select__)return;
  if(e.button!==0)return;
  var t=e.target;if(t===panel||panel.contains(t))return;if(t===tip||tip.contains(t))return;
  dragging=true;moved=false;
