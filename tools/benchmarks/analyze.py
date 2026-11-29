@@ -70,7 +70,7 @@ def chart_delivery(delivery):
         labels=["seraplot", "plotly", "matplotlib"],
         values=[agg.get(t, 0) for t in ["seraplot", "plotly", "matplotlib"]],
         y_label="ms/chart (log scale)",
-        log_y=True,
+        log_scale=True,
     ).no_select()
     path = os.path.join(OUT, "delivery_cost.html")
     chart.save(path)
@@ -80,7 +80,7 @@ def chart_delivery(delivery):
         labels=["seraplot", "plotly", "matplotlib"],
         values=[size_agg.get(t, 0) for t in ["seraplot", "plotly", "matplotlib"]],
         y_label="KB/chart (log scale)",
-        log_y=True,
+        log_scale=True,
     ).no_select()
     size_path = os.path.join(OUT, "delivery_size.html")
     size_chart.save(size_path)
@@ -143,7 +143,7 @@ def chart_env_robustness(cold):
         series_names=["seraplot", "plotly", "matplotlib"],
         y_label="milliseconds (log scale)",
         variant="grouped",
-        log_y=True,
+        log_scale=True,
     ).legend_position("left").no_select()
     path = os.path.join(OUT, "env_robustness.html")
     chart.save(path)
@@ -206,7 +206,7 @@ def chart_warm(warm):
         series_names=["seraplot", "plotly", "matplotlib"],
         y_label="ms/chart (log scale)",
         variant="grouped",
-        log_y=True,
+        log_scale=True,
     ).legend_position("left").no_select()
     path = os.path.join(OUT, "warm_rate.html")
     chart.save(path)
@@ -227,7 +227,7 @@ def chart_warm_dnf(supp):
         series_names=["seraplot", "plotly", "matplotlib"],
         y_label="ms/chart (log scale)",
         variant="grouped",
-        log_y=True,
+        log_scale=True,
     ).legend_position("left").no_select()
     path = os.path.join(OUT, "warm_dnf.html")
     chart.save(path)
