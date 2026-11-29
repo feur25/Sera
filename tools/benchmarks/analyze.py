@@ -71,7 +71,7 @@ def chart_delivery(delivery):
         values=[agg.get(t, 0) for t in ["seraplot", "plotly", "matplotlib"]],
         y_label="ms/chart (log scale)",
         log_scale=True,
-    ).no_background().no_select()
+    ).no_background().no_select().group("sera_delivery_benchmark")
     path = os.path.join(OUT, "delivery_cost.html")
     chart.save(path)
 
@@ -81,7 +81,7 @@ def chart_delivery(delivery):
         values=[size_agg.get(t, 0) for t in ["seraplot", "plotly", "matplotlib"]],
         y_label="KB/chart (log scale)",
         log_scale=True,
-    ).no_background().no_select()
+    ).no_background().no_select().group("sera_delivery_benchmark")
     size_path = os.path.join(OUT, "delivery_size.html")
     size_chart.save(size_path)
 
@@ -126,7 +126,7 @@ def chart_cold_multiplier(cold):
         series_names=["matplotlib", "plotly"],
         y_label="x slower than SeraPlot (full pipeline)",
         variant="grouped",
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "cold_multiplier.html")
     chart.save(path)
     return path, dist
@@ -144,7 +144,7 @@ def chart_env_robustness(cold):
         y_label="milliseconds (log scale)",
         variant="grouped",
         log_scale=True,
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "env_robustness.html")
     chart.save(path)
     return path, agg
@@ -162,7 +162,7 @@ def chart_filesize_1m(cold):
         series_names=["seraplot", "plotly"],
         y_label="MB",
         variant="grouped",
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "filesize_1m.html")
     chart.save(path)
     note = f"Matplotlib produces a rasterized PNG (not comparable HTML): {agg.loc['matplotlib'].mean()*1024:.0f} KB average, but it is not an interactive/self-contained web chart."
@@ -186,7 +186,7 @@ def chart_failure_rate(cold):
         series_names=["seraplot", "plotly", "matplotlib"],
         y_label="% trials completed",
         variant="grouped",
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "failure_rate.html")
     chart.save(path)
     return path, piv
@@ -207,7 +207,7 @@ def chart_warm(warm):
         y_label="ms/chart (log scale)",
         variant="grouped",
         log_scale=True,
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "warm_rate.html")
     chart.save(path)
     ratios = (chart_types_agg["matplotlib"] / chart_types_agg["seraplot"]).to_dict()
@@ -228,7 +228,7 @@ def chart_warm_dnf(supp):
         y_label="ms/chart (log scale)",
         variant="grouped",
         log_scale=True,
-    ).legend_position("left").no_select()
+    ).legend_position("left").no_select().no_background()
     path = os.path.join(OUT, "warm_dnf.html")
     chart.save(path)
     ratios = (agg["matplotlib"] / agg["seraplot"]).to_dict()
