@@ -12,6 +12,7 @@ v2/
 tools/*
 !tools/benchmarks/
 !tools/benchmarks/results/*.csv
+!tools/benchmarks/interactive/results/*.csv
 secret/
 python/seraplot/*.pyd
 python/seraplot/*.pyd.bak
