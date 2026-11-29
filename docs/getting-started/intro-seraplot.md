@@ -4,7 +4,7 @@
 
 **Plot anything. Train anything. Ship anywhere.**
 
-*A Rust-native engine for visualization, machine learning, and zero-friction delivery — independently benchmarked at 12×-116× faster than Plotly and Matplotlib, 200× smaller, zero dependencies.*
+*A Rust-native engine for visualization, machine learning, and zero-friction delivery — independently benchmarked at 8×-135× faster than Plotly and Matplotlib, 200× smaller, zero dependencies.*
 
 [![PyPI](https://img.shields.io/pypi/v/seraplot)](https://pypi.org/project/seraplot/)
 [![npm](https://img.shields.io/npm/v/seraplot)](https://www.npmjs.com/package/seraplot)
@@ -156,16 +156,33 @@ Measured on the same machine, same data, same loop, re-run and re-checked for th
 
 <iframe src="../previews/bench-cold-speed.html" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
-| Chart type | vs Plotly | vs Matplotlib |
+| Chart type | vs Plotly (median, range) | vs Matplotlib (median, range) |
 |-------|:--------:|:--------:|
-| Bar | **22×** | **116×** |
-| Line | **23×** | **59×** |
-| Scatter | **22×** | **61×** |
-| Histogram | **12×** | **41×** |
-| Pie | **14×** | **45×** |
-| Box Plot | **13×** | **39×** |
+| Bar | **15.8×** [2.9×–28.5×] | **135×** [70×–605×] |
+| Line | **9.3×** [2.1×–18.6×] | **28×** [0.6×–53×] |
+| Scatter | **8.8×** [1.9×–16.6×] | **26×** [2.2×–56×] |
+| Histogram | **8.7×** [1.2×–15.2×] | **28×** [1.1×–47×] |
+| Pie | **13.3×** [1.1×–20.4×] | **71×** [39×–187×] |
+| Box Plot | **7.9×** [0.8×–15.3×] | **23×** [0.35×–50×] |
 
-Median time across every size and every resource tier, one fresh process per call. In a long-running process that builds many charts in a row (a dashboard, an app), import cost is paid once and the gap widens further — on categorical charts specifically, Matplotlib didn't finish the warm-loop sweep at all within its timeout, which is where "thousands of times faster" comes from. Full breakdown, methodology, and reproduction instructions in [`tools/benchmarks/README.md`](https://github.com/feur25/Sera/blob/main/tools/benchmarks/README.md).
+Median per-cell ratio (chart type × size × resource tier), with the full min-max range shown so the spread isn't hidden — one fresh process per call. In a long-running process that builds many charts in a row (a dashboard, an app), import cost is paid once and the gap widens further — on categorical charts specifically, Matplotlib didn't finish the warm-loop sweep at all within its timeout, which is where "thousands of times faster" comes from. Full breakdown, methodology, and reproduction instructions in [`tools/benchmarks/README.md`](https://github.com/feur25/Sera/blob/main/tools/benchmarks/README.md).
+
+---
+
+## Real self-contained delivery
+
+Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports.
+
+<iframe src="../previews/bench-delivery-cost.html" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+
+| Tool | ms/chart | KB/chart |
+|---|:--:|:--:|
+| SeraPlot | **0.19 ms** | **34.9 KB** |
+| Plotly | 38.2 ms (204× slower) | 4,460 KB (128× larger) |
+| Matplotlib | 53.4 ms (285× slower) | 13.1 KB (PNG, not interactive) |
+
+Raw data and reproduction script in [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
 ---
 
@@ -472,16 +489,33 @@ Mesuré sur la même machine, les mêmes données, la même boucle, rejoué et r
 
 <iframe src="../previews/bench-cold-speed.html" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
-| Type de graphique | vs Plotly | vs Matplotlib |
+| Type de graphique | vs Plotly (mediane, plage) | vs Matplotlib (mediane, plage) |
 |-------|:--------:|:--------:|
-| Barres | **22×** | **116×** |
-| Ligne | **23×** | **59×** |
-| Nuage de points | **22×** | **61×** |
-| Histogramme | **12×** | **41×** |
-| Camembert | **14×** | **45×** |
-| Boîte à moustaches | **13×** | **39×** |
+| Barres | **15,8×** [2,9×–28,5×] | **135×** [70×–605×] |
+| Ligne | **9,3×** [2,1×–18,6×] | **28×** [0,6×–53×] |
+| Nuage de points | **8,8×** [1,9×–16,6×] | **26×** [2,2×–56×] |
+| Histogramme | **8,7×** [1,2×–15,2×] | **28×** [1,1×–47×] |
+| Camembert | **13,3×** [1,1×–20,4×] | **71×** [39×–187×] |
+| Boîte à moustaches | **7,9×** [0,8×–15,3×] | **23×** [0,35×–50×] |
 
-Mediane sur toutes les tailles et tous les paliers de ressources, un process neuf par appel. Dans un process qui construit beaucoup de graphiques d'affilee (un dashboard, une appli), le cout d'import n'est paye qu'une fois et l'ecart se creuse encore — sur les graphiques categoriels specifiquement, Matplotlib n'a meme pas termine le sweep chaud dans son delai, d'ou le "des milliers de fois plus rapide". Detail complet, methodologie et instructions de reproduction dans [`tools/benchmarks/README.md`](https://github.com/feur25/Sera/blob/main/tools/benchmarks/README.md).
+Mediane du ratio par cellule (type de graphique × taille × palier de ressources), plage min-max affichee pour ne pas cacher la dispersion — un process neuf par appel. Dans un process qui construit beaucoup de graphiques d'affilee (un dashboard, une appli), le cout d'import n'est paye qu'une fois et l'ecart se creuse encore — sur les graphiques categoriels specifiquement, Matplotlib n'a meme pas termine le sweep chaud dans son delai, d'ou le "des milliers de fois plus rapide". Detail complet, methodologie et instructions de reproduction dans [`tools/benchmarks/README.md`](https://github.com/feur25/Sera/blob/main/tools/benchmarks/README.md).
+
+---
+
+## Livraison reelle de fichiers autonomes
+
+Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports.
+
+<iframe src="../previews/bench-delivery-cost.html" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+
+| Outil | ms/graphique | Ko/graphique |
+|---|:--:|:--:|
+| SeraPlot | **0,19 ms** | **34,9 Ko** |
+| Plotly | 38,2 ms (204× plus lent) | 4 460 Ko (128× plus gros) |
+| Matplotlib | 53,4 ms (285× plus lent) | 13,1 Ko (PNG, non interactif) |
+
+Donnees brutes et script de reproduction dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
 ---
 
