@@ -173,8 +173,8 @@ Median per-cell ratio (chart type × size × resource tier), with the full min-m
 
 Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Tool | ms/chart | KB/chart |
 |---|:--:|:--:|
@@ -506,8 +506,8 @@ Mediane du ratio par cellule (type de graphique × taille × palier de ressource
 
 Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Outil | ms/graphique | Ko/graphique |
 |---|:--:|:--:|
