@@ -85,7 +85,25 @@ def chart_delivery(delivery):
     size_path = os.path.join(OUT, "delivery_size.html")
     size_chart.save(size_path)
 
-    return (path, size_path), (agg, size_agg)
+    per_trial = ok[ok["env"] == "standard"].sort_values("trial")
+    trial_labels = [str(t) for t in sorted(per_trial["trial"].unique())]
+    pct_series = []
+    for t in ["seraplot", "plotly", "matplotlib"]:
+        vals = per_trial[per_trial["tool"] == t].sort_values("trial")["ms_per_chart"]
+        m = vals.median()
+        pct_series.append(((vals - m) / m * 100).tolist())
+    trend_chart = sp.line(
+        "Delivery cost run-to-run consistency, per trial (% deviation from each tool's own median, standard tier)",
+        x_labels=trial_labels,
+        series=pct_series,
+        series_names=["seraplot", "plotly", "matplotlib"],
+        variant="multi",
+        y_label="% deviation from own median",
+    ).legend_position("left").no_background().no_select().group("sera_delivery_benchmark")
+    trend_path = os.path.join(OUT, "delivery_trend.html")
+    trend_chart.save(trend_path)
+
+    return (path, size_path, trend_path), (agg, size_agg)
 
 
 def load_warm_supplementary():
