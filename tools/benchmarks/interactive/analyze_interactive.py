@@ -1,12 +1,14 @@
 import os
+import sys
 
 import pandas as pd
 import seraplot as sp
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(BASE, "results")
-OUT = os.path.join(BASE, "report")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "report")
 os.makedirs(OUT, exist_ok=True)
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else "interactive"
 
 df = pd.read_csv(os.path.join(RESULTS, "interactive_100k.csv"))
 med = df.groupby("tool")[["load_ms", "fcp_ms", "heap_after_mb", "zoom_interaction_ms", "pan_interaction_ms"]].median()
@@ -22,16 +24,16 @@ timing_chart = sp.bar(
     series_names=tools,
     y_label="milliseconds",
     variant="grouped",
-).legend_position("left").no_select().no_background()
-timing_chart.save(os.path.join(OUT, "interactive_timing.html"))
+).legend_position("left").no_select().no_background().group("sera_interactive_benchmark")
+timing_chart.save(os.path.join(OUT, f"{PREFIX}-timing.html"))
 
 mem_chart = sp.bar(
     "Chrome JS heap after load + interaction, 100k-point scatter (median of 30 trials)",
     labels=tools,
     values=[med.loc[t, "heap_after_mb"] for t in tools],
     y_label="MB",
-).no_select().no_background()
-mem_chart.save(os.path.join(OUT, "interactive_memory.html"))
+).no_select().no_background().group("sera_interactive_benchmark")
+mem_chart.save(os.path.join(OUT, f"{PREFIX}-memory.html"))
 
 print(med)
 print()

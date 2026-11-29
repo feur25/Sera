@@ -103,7 +103,21 @@ def chart_delivery(delivery):
     trend_path = os.path.join(OUT, "delivery_trend.html")
     trend_chart.save(trend_path)
 
-    return (path, size_path, trend_path), (agg, size_agg)
+    envs = ["constrained", "standard", "generous"]
+    env_piv = ok.groupby(["tool", "env"])["ms_per_chart"].median().unstack("env")[envs]
+    env_chart = sp.bar(
+        "Self-contained delivery cost by resource tier (median ms/chart, each environment measured separately)",
+        labels=envs,
+        series=[env_piv.loc[t].tolist() for t in ["seraplot", "plotly", "matplotlib"]],
+        series_names=["seraplot", "plotly", "matplotlib"],
+        variant="grouped",
+        y_label="ms/chart (log scale)",
+        log_scale=True,
+    ).legend_position("left").no_background().no_select().group("sera_delivery_benchmark")
+    env_path = os.path.join(OUT, "delivery_by_env.html")
+    env_chart.save(env_path)
+
+    return (path, size_path, trend_path, env_path), (agg, size_agg, env_piv)
 
 
 def load_warm_supplementary():

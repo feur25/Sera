@@ -95,58 +95,15 @@ Plotly and Matplotlib are mature, excellent tools — SeraPlot isn't trying to r
 
 ## 1000 charts. Measured.
 
-Same code, same random data, same machine. Full HTML output timed.
-
-<div class="sp-tabs" id="g-bench">
-<div class="sp-tab-btns">
-<button class="sp-tb sp-act" onclick="spTab('g-bench','gb-sp',this)">SeraPlot — 44 ms</button>
-<button class="sp-tb" onclick="spTab('g-bench','gb-pl',this)">Plotly — 18.4 s</button>
-<button class="sp-tb" onclick="spTab('g-bench','gb-mp',this)">Matplotlib — 31.8 s</button>
-</div>
-<div id="gb-sp" class="sp-tc sp-on">
-<pre><code class="language-python">import seraplot as sp
-categories = ["Electronics", "Clothing", "Food", "Books", "Sports", "Toys", "Health", "Auto"]
-data = [...]  # 1000 pre-generated lists
-for i in range(1000):
-    sp.bar(f"Report #{i+1}", labels=categories, values=data[i]).html</code></pre>
-<p style="padding:10px 16px;margin:0;color:#6366f1;font-weight:700">1000 charts in 44 ms — 44 µs/chart</p>
-<iframe src="../previews/bench-seraplot.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-<div id="gb-pl" class="sp-tc">
-<pre><code class="language-python">import plotly.graph_objects as go
-categories = ["Electronics", "Clothing", "Food", "Books", "Sports", "Toys", "Health", "Auto"]
-data = [...]  # same 1000 pre-generated lists
-for i in range(1000):
-    fig = go.Figure(data=[go.Bar(x=categories, y=data[i])])
-    fig.update_layout(title=f"Report #{i+1}", template="plotly_dark")
-    fig.to_html(full_html=True, include_plotlyjs="cdn")</code></pre>
-<p style="padding:10px 16px;margin:0;color:#ef4444;font-weight:700">1000 charts in 18,368 ms — 421× slower</p>
-<iframe src="../previews/bench-plotly.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-<div id="gb-mp" class="sp-tc">
-<pre><code class="language-python">import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-categories = ["Electronics", "Clothing", "Food", "Books", "Sports", "Toys", "Health", "Auto"]
-data = [...]  # same 1000 pre-generated lists
-for i in range(1000):
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.bar(categories, data[i])
-    ax.set_title(f"Report #{i+1}")
-    fig.savefig(f"chart_{i}.png")
-    plt.close()</code></pre>
-<p style="padding:10px 16px;margin:0;color:#ef4444;font-weight:700">1000 charts in 31,833 ms — 730× slower</p>
-<iframe src="../previews/bench-matplotlib.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-</div>
-
-Measured on the same machine, same data, same loop, re-run and re-checked for this page -- not carried over from an older release. Full methodology and raw numbers in [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
+An earlier version of this section timed SeraPlot's in-memory HTML string against Plotly's HTML *with a CDN reference* and Matplotlib's PNG *written to disk* -- three different operations, presented as one comparison. That was a real methodology bug, flagged by outside review, and it's gone: every number below comes from the [real self-contained delivery benchmark](#real-self-contained-delivery) further down this page, where all three tools do the exact same job -- build a chart and actually write a complete, self-contained file to disk. No CDN mode, no in-memory shortcut, no disk-write exemption for anyone.
 
 | Scale | SeraPlot | Plotly | Matplotlib |
 |-------|:--------:|:------:|:----------:|
-| 1,000 charts | **44 ms** | 18.4 s | 31.8 s |
-| 10,000 charts | **~440 ms** | ~3 min | ~5.3 min |
-| 100,000 charts | **~4.4 s** | ~31 min | ~53 min |
+| 1,000 files written to disk | **0.19 s** | 38.2 s | 53.4 s |
+| 10,000 files written to disk | **~1.9 s** | ~6.4 min | ~8.9 min |
+| 100,000 files written to disk | **~19 s** | ~64 min | ~89 min |
+
+SeraPlot is ~204x faster than Plotly and ~285x faster than Matplotlib at this exact, apples-to-apples task -- see the full breakdown, every environment tested separately, and the raw per-trial data in [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
 ---
 
@@ -171,11 +128,12 @@ Median per-cell ratio (chart type × size × resource tier), with the full min-m
 
 ## Real self-contained delivery
 
-Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports.
+Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports. The timer starts after each library is already imported (import cost is measured and reported separately above) and covers everything else: generating the data, building the chart, and writing the complete file to disk. SeraPlot and Plotly both produce interactive HTML here; Matplotlib produces a static PNG -- that difference is the whole point of the next two paragraphs, not something papered over by putting all three on one axis.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-trend.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-trend.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-by-env.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
 
 | Tool | ms/chart | KB/chart |
 |---|:--:|:--:|
@@ -185,9 +143,32 @@ Not simulated: 1,000 real chart files, fully self-contained, actually written to
 
 SeraPlot's file is bigger than Matplotlib's PNG for a concrete reason, not a regression: it ships a full interactive system (tooltip, drag-to-zoom selection, legend support, accessibility) in every file by default, while a PNG has none of that built in -- about 26 KB of the 34.9 KB is that JS, not chart data. Matplotlib's PNG is smaller and loads instantly, but can't be interacted with at all.
 
-The third tab above is easy to misread as "who's best" -- it isn't. It shows each tool's own run-to-run swing as a *percentage* of its own median, which makes SeraPlot's line look like the shakiest of the three. In absolute milliseconds it's the opposite: across the same 10 trials, SeraPlot's best-to-worst spread is **0.13 ms** (0.13-0.26 ms), versus **12.2 ms** for Matplotlib and **20.2 ms** for Plotly -- SeraPlot is the most stable by 95-158x in real terms. The percentage view just makes a tiny, irrelevant amount of OS scheduling jitter look large next to a 0.19 ms baseline, and small next to a 53 ms one. Reported as-is, not smoothed over, precisely so a chart like this doesn't get mistaken for the opposite of what the raw numbers say.
+The third tab is easy to misread as "who's best" -- it isn't. It shows each tool's own run-to-run swing as a *percentage* of its own median, which makes SeraPlot's line look like the shakiest of the three. In absolute milliseconds it's the opposite: across the same 10 trials, SeraPlot's best-to-worst spread is **0.13 ms** (0.13-0.26 ms), versus **12.2 ms** for Matplotlib and **20.2 ms** for Plotly -- SeraPlot is the most stable by 95-158x in real terms. The percentage view just makes a tiny, irrelevant amount of OS scheduling jitter look large next to a 0.19 ms baseline, and small next to a 53 ms one. Reported as-is, not smoothed over, precisely so a chart like this doesn't get mistaken for the opposite of what the raw numbers say.
+
+The fourth tab breaks the median down by resource tier instead of hiding the three Docker environments behind one blended number. SeraPlot's advantage doesn't shrink on weaker hardware -- it's actually *wider*: 421x faster than Matplotlib on the 1-CPU/512MB tier, versus 223x on the 3-CPU/3GB tier (Plotly: 286x down to 214x). Every environment's own CSV is in the repo, nothing is aggregated away in the raw data.
 
 Raw data and reproduction script in [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
+
+---
+
+## Real-browser interactive benchmark
+
+Building a file fast doesn't mean a browser displays it fast. This scenario, proposed directly by an external review, opens the actual output in a real, visible Chromium instance (Playwright-driven, 30 trials per tool) and times what the browser itself reports -- not a guess from the HTML size.
+
+100,000-point interactive scatter chart, identical data for both tools: SeraPlot's canvas renderer against Plotly's WebGL renderer (`Scattergl`, the correct comparison at this point count -- plain SVG `Scatter` wouldn't be representative). Matplotlib is left out of this specific comparison for the same reason it's called out everywhere else on this page: its output is a static PNG with no zoom, no pan, nothing for a browser to interact with. Forcing a number into that gap would be exactly the kind of apples-to-oranges comparison the rest of this page exists to avoid.
+
+<iframe src="../previews/bench-interactive-timing.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-interactive-memory.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+
+| Metric | SeraPlot | Plotly | Ratio |
+|---|---:|---:|---:|
+| Full page load | 554 ms | 953 ms | 1.72x |
+| First contentful paint | 560 ms | 964 ms | 1.72x |
+| Zoom (5 wheel steps) | 176 ms | 181 ms | ~tied |
+| Pan (drag) | 217 ms | 433 ms | 2.0x |
+| JS heap after load+interaction | 1.85 MB | 25.6 MB | 13.8x |
+
+Zoom is reported as a genuine tie, not rounded into a win -- both renderers keep up with the input at this point count. Pan and the page-weight metrics show a real, repeatable gap. Full methodology (First Contentful Paint read from the browser's own Performance API, memory via the Chrome DevTools Protocol, synthetic wheel/drag events settled to the next animation frame) and raw per-trial data in [`tools/benchmarks/interactive/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks/interactive).
 
 ---
 
@@ -433,58 +414,15 @@ Plotly et Matplotlib sont des outils matures et excellents — SeraPlot ne cherc
 
 ## 1 000 graphiques. Mesurés.
 
-Même code, mêmes données aléatoires, même machine. Sortie HTML complète chronométrée.
-
-<div class="sp-tabs" id="g-bench-fr">
-<div class="sp-tab-btns">
-<button class="sp-tb sp-act" onclick="spTab('g-bench-fr','gb-sp-fr',this)">SeraPlot — 44 ms</button>
-<button class="sp-tb" onclick="spTab('g-bench-fr','gb-pl-fr',this)">Plotly — 18,4 s</button>
-<button class="sp-tb" onclick="spTab('g-bench-fr','gb-mp-fr',this)">Matplotlib — 31,8 s</button>
-</div>
-<div id="gb-sp-fr" class="sp-tc sp-on">
-<pre><code class="language-python">import seraplot as sp
-categories = ["Électronique", "Vêtements", "Alimentation", "Livres", "Sport", "Jouets", "Santé", "Auto"]
-data = [...]
-for i in range(1000):
-    sp.bar(f"Rapport #{i+1}", labels=categories, values=data[i]).html</code></pre>
-<p style="padding:10px 16px;margin:0;color:#6366f1;font-weight:700">1 000 graphiques en 44 ms — 44 µs/graphique</p>
-<iframe src="../previews/bench-seraplot.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-<div id="gb-pl-fr" class="sp-tc">
-<pre><code class="language-python">import plotly.graph_objects as go
-categories = ["Électronique", "Vêtements", "Alimentation", "Livres", "Sport", "Jouets", "Santé", "Auto"]
-data = [...]
-for i in range(1000):
-    fig = go.Figure(data=[go.Bar(x=categories, y=data[i])])
-    fig.update_layout(title=f"Rapport #{i+1}", template="plotly_dark")
-    fig.to_html(full_html=True, include_plotlyjs="cdn")</code></pre>
-<p style="padding:10px 16px;margin:0;color:#ef4444;font-weight:700">1 000 graphiques en 18 368 ms — 421× plus lent</p>
-<iframe src="../previews/bench-plotly.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-<div id="gb-mp-fr" class="sp-tc">
-<pre><code class="language-python">import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-categories = ["Électronique", "Vêtements", "Alimentation", "Livres", "Sport", "Jouets", "Santé", "Auto"]
-data = [...]
-for i in range(1000):
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.bar(categories, data[i])
-    ax.set_title(f"Rapport #{i+1}")
-    fig.savefig(f"chart_{i}.png")
-    plt.close()</code></pre>
-<p style="padding:10px 16px;margin:0;color:#ef4444;font-weight:700">1 000 graphiques en 31 833 ms — 730× plus lent</p>
-<iframe src="../previews/bench-matplotlib.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-</div>
-</div>
-
-Mesuré sur la même machine, les mêmes données, la même boucle, rejoué et revérifié pour cette page -- pas repris d'une ancienne version. Méthodologie complète et chiffres bruts dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
+Une version precedente de cette section chronometrait la chaine HTML en memoire de SeraPlot contre le HTML de Plotly *avec une reference CDN* et le PNG de Matplotlib *ecrit sur disque* -- trois operations differentes, presentees comme une seule comparaison. C'etait un vrai bug de methodologie, signale par une revue externe, et il n'existe plus : chaque chiffre ci-dessous vient du [vrai benchmark de livraison autonome](#livraison-reelle-de-fichiers-autonomes) plus bas sur cette page, ou les trois outils font exactement le meme travail -- construire un graphique et reellement ecrire un fichier complet et autonome sur disque. Pas de mode CDN, pas de raccourci en memoire, pas d'exemption d'ecriture disque pour personne.
 
 | Échelle | SeraPlot | Plotly | Matplotlib |
 |---------|:--------:|:------:|:----------:|
-| 1 000 graphiques | **44 ms** | 18,4 s | 31,8 s |
-| 10 000 graphiques | **~440 ms** | ~3 min | ~5,3 min |
-| 100 000 graphiques | **~4,4 s** | ~31 min | ~53 min |
+| 1 000 fichiers ecrits sur disque | **0,19 s** | 38,2 s | 53,4 s |
+| 10 000 fichiers ecrits sur disque | **~1,9 s** | ~6,4 min | ~8,9 min |
+| 100 000 fichiers ecrits sur disque | **~19 s** | ~64 min | ~89 min |
+
+SeraPlot est ~204x plus rapide que Plotly et ~285x plus rapide que Matplotlib sur cette tache exacte, comparable point par point -- detail complet, chaque environnement teste separement, et donnees brutes par essai dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
 
 ---
 
@@ -509,11 +447,12 @@ Mediane du ratio par cellule (type de graphique × taille × palier de ressource
 
 ## Livraison reelle de fichiers autonomes
 
-Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports.
+Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports. Le chronometre demarre une fois chaque bibliotheque deja importee (le cout d'import est mesure et rapporte separement plus haut) et couvre tout le reste : generer les donnees, construire le graphique, et ecrire le fichier complet sur disque. SeraPlot et Plotly produisent tous deux du HTML interactif ici ; Matplotlib produit un PNG statique -- cette difference est tout le sujet des deux paragraphes suivants, pas quelque chose de dissimule en mettant les trois sur un seul axe.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
-<iframe src="../previews/bench-delivery-trend.html?v=20261129e" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-trend.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-delivery-by-env.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
 
 | Outil | ms/graphique | Ko/graphique |
 |---|:--:|:--:|
@@ -523,9 +462,32 @@ Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement
 
 Le fichier de SeraPlot est plus gros que le PNG de Matplotlib pour une raison concrete, pas une regression : il embarque par defaut un systeme interactif complet (infobulle, selection par glisser-zoomer, support de legende, accessibilite) dans chaque fichier, alors qu'un PNG n'a rien de tout ca -- environ 26 Ko sur les 34,9 Ko sont ce JS, pas les donnees du graphique. Le PNG de Matplotlib est plus petit et s'affiche instantanement, mais ne peut etre interagi avec du tout.
 
-Le troisieme onglet ci-dessus se lit facilement a l'envers si on y cherche "qui est le meilleur" -- ce n'est pas sa question. Il montre l'ecart de chaque outil autour de sa propre mediane, en *pourcentage*, ce qui fait paraitre la ligne de SeraPlot comme la plus instable des trois. En millisecondes absolues, c'est l'inverse : sur les 10 memes essais, l'ecart entre le meilleur et le pire essai de SeraPlot est de **0,13 ms** (0,13-0,26 ms), contre **12,2 ms** pour Matplotlib et **20,2 ms** pour Plotly -- SeraPlot est le plus stable des trois, par un facteur de 95 a 158x en reel. La vue en pourcentage fait juste paraitre grande une gigue d'ordonnancement OS minuscule et sans consequence face a une base de 0,19 ms, et petite face a une base de 53 ms. Rapporte tel quel, sans etre lisse, precisement pour qu'un graphique comme celui-ci ne soit pas pris pour l'inverse de ce que disent les chiffres bruts.
+Le troisieme onglet se lit facilement a l'envers si on y cherche "qui est le meilleur" -- ce n'est pas sa question. Il montre l'ecart de chaque outil autour de sa propre mediane, en *pourcentage*, ce qui fait paraitre la ligne de SeraPlot comme la plus instable des trois. En millisecondes absolues, c'est l'inverse : sur les 10 memes essais, l'ecart entre le meilleur et le pire essai de SeraPlot est de **0,13 ms** (0,13-0,26 ms), contre **12,2 ms** pour Matplotlib et **20,2 ms** pour Plotly -- SeraPlot est le plus stable des trois, par un facteur de 95 a 158x en reel. La vue en pourcentage fait juste paraitre grande une gigue d'ordonnancement OS minuscule et sans consequence face a une base de 0,19 ms, et petite face a une base de 53 ms. Rapporte tel quel, sans etre lisse, precisement pour qu'un graphique comme celui-ci ne soit pas pris pour l'inverse de ce que disent les chiffres bruts.
+
+Le quatrieme onglet decompose la mediane par palier de ressources plutot que de cacher les trois environnements Docker derriere un seul chiffre mélangé. L'avantage de SeraPlot ne retrecit pas sur du materiel plus faible -- il est au contraire *plus large* : 421x plus rapide que Matplotlib sur le palier 1 CPU/512 Mo, contre 223x sur le palier 3 CPU/3 Go (Plotly : 286x jusqu'a 214x). Le CSV propre a chaque environnement est dans le depot, rien n'est agrege dans les donnees brutes.
 
 Donnees brutes et script de reproduction dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).
+
+---
+
+## Benchmark interactif en navigateur reel
+
+Construire un fichier rapidement ne signifie pas qu'un navigateur l'affiche rapidement. Ce scenario, propose directement par une revue externe, ouvre la vraie sortie dans une instance Chromium reelle et visible (pilotee par Playwright, 30 essais par outil) et chronometre ce que le navigateur rapporte lui-meme -- pas une estimation a partir de la taille du HTML.
+
+Graphique de nuage de points interactif a 100 000 points, donnees identiques pour les deux outils : le rendu canvas de SeraPlot contre le rendu WebGL de Plotly (`Scattergl`, la comparaison correcte a ce nombre de points -- un `Scatter` SVG classique ne serait pas representatif). Matplotlib est exclu de cette comparaison specifique pour la meme raison que partout ailleurs sur cette page : sa sortie est un PNG statique, sans zoom, sans deplacement, rien avec quoi un navigateur puisse interagir. Forcer un chiffre dans cet ecart serait exactement le genre de comparaison malhonnete que le reste de cette page cherche a eviter.
+
+<iframe src="../previews/bench-interactive-timing.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+<iframe src="../previews/bench-interactive-memory.html?v=20261129f" style="width:100%;height:480px;border:none;border-top:1px solid #334155"></iframe>
+
+| Metrique | SeraPlot | Plotly | Ratio |
+|---|---:|---:|---:|
+| Chargement complet de la page | 554 ms | 953 ms | 1,72x |
+| Premier affichage de contenu | 560 ms | 964 ms | 1,72x |
+| Zoom (5 crans de molette) | 176 ms | 181 ms | ~egalite |
+| Deplacement (glisser) | 217 ms | 433 ms | 2,0x |
+| Tas memoire JS apres chargement+interaction | 1,85 Mo | 25,6 Mo | 13,8x |
+
+Le zoom est rapporte comme une vraie egalite, pas arrondi en victoire -- les deux moteurs suivent l'entree utilisateur a ce nombre de points. Le deplacement et les metriques de poids de page montrent un ecart reel et reproductible. Methodologie complete (First Contentful Paint lu depuis l'API Performance du navigateur, memoire via le Chrome DevTools Protocol, evenements de molette/glisser synthetiques stabilises jusqu'a la prochaine frame d'animation) et donnees brutes par essai dans [`tools/benchmarks/interactive/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks/interactive).
 
 ---
 
