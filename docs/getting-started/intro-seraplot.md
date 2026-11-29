@@ -154,7 +154,7 @@ Measured on the same machine, same data, same loop, re-run and re-checked for th
 
 **Benchmark: 10,548 cold-process trials + 1,620 warm-loop sweeps (810,000 chart builds), 6 chart types, 6 sizes (10 to 1,000,000), 3 Docker resource tiers, against Plotly and Matplotlib. Full pipeline timed end to end — import, build, and HTML serialization, for every tool, on the same footing. Raw CSVs, environment specs, and the scripts to reproduce every number below are checked into [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).**
 
-<iframe src="../previews/bench-cold-speed.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-cold-speed.html?v=20261129c" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Chart type | vs Plotly (median, range) | vs Matplotlib (median, range) |
 |-------|:--------:|:--------:|
@@ -173,8 +173,8 @@ Median per-cell ratio (chart type × size × resource tier), with the full min-m
 
 Not simulated: 1,000 real chart files, fully self-contained, actually written to disk by each tool — the exact scenario of shipping a batch of reports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129c" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129c" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Tool | ms/chart | KB/chart |
 |---|:--:|:--:|
@@ -487,7 +487,7 @@ Mesuré sur la même machine, les mêmes données, la même boucle, rejoué et r
 
 **Benchmark : 10 548 essais a froid + 1 620 boucles chaudes (810 000 graphiques construits), 6 types de graphique, 6 tailles (10 a 1 000 000), 3 paliers de ressources Docker, face a Plotly et Matplotlib. Pipeline complet chronometre de bout en bout — import, construction et serialisation HTML, pour chaque outil, sur un pied d'egalite. CSV bruts, specs d'environnement et scripts de reproduction dans [`tools/benchmarks/`](https://github.com/feur25/Sera/tree/main/tools/benchmarks).**
 
-<iframe src="../previews/bench-cold-speed.html?v=20261129" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-cold-speed.html?v=20261129c" style="width:100%;height:480px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Type de graphique | vs Plotly (mediane, plage) | vs Matplotlib (mediane, plage) |
 |-------|:--------:|:--------:|
@@ -506,8 +506,8 @@ Mediane du ratio par cellule (type de graphique × taille × palier de ressource
 
 Pas simule : 1000 vrais fichiers de graphique, entierement autonomes, reellement ecrits sur disque par chaque outil — le scenario exact de la livraison d'un lot de rapports.
 
-<iframe src="../previews/bench-delivery-cost.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
-<iframe src="../previews/bench-delivery-size.html?v=20261129b" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-cost.html?v=20261129c" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
+<iframe src="../previews/bench-delivery-size.html?v=20261129c" style="width:100%;height:380px;border:none;border-top:1px solid #334155" loading="lazy"></iframe>
 
 | Outil | ms/graphique | Ko/graphique |
 |---|:--:|:--:|
