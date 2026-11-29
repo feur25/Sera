@@ -22,7 +22,11 @@ COMPLETE_WARM_TYPES = ["line", "scatter", "histogram", "boxplot"]
 
 
 def load_cold():
-    frames = [pd.read_csv(f) for f in glob.glob(os.path.join(RESULTS, "*.csv")) if "warm_" not in os.path.basename(f)]
+    frames = [
+        pd.read_csv(f)
+        for f in glob.glob(os.path.join(RESULTS, "*.csv"))
+        if "warm_" not in os.path.basename(f) and "delivery_" not in os.path.basename(f)
+    ]
     df = pd.concat(frames, ignore_index=True)
     for c in ["import_ms", "data_gen_ms", "build_ms", "render_ms", "total_ms", "file_size_bytes", "peak_mem_mb"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
@@ -70,7 +74,18 @@ def chart_delivery(delivery):
     )
     path = os.path.join(OUT, "delivery_cost.html")
     chart.save(path)
-    return path, (agg, size_agg)
+
+    size_chart = sp.bar(
+        "Self-contained output size, 1000 charts, real files on disk (median KB/chart)",
+        labels=["seraplot", "plotly", "matplotlib"],
+        values=[size_agg.get(t, 0) for t in ["seraplot", "plotly", "matplotlib"]],
+        y_label="KB/chart (log scale)",
+        log_y=True,
+    )
+    size_path = os.path.join(OUT, "delivery_size.html")
+    size_chart.save(size_path)
+
+    return (path, size_path), (agg, size_agg)
 
 
 def load_warm_supplementary():
