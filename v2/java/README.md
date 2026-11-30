@@ -47,3 +47,19 @@ try (Chart chart = Api.call("bar", "{\"title\":\"Q1-Q4\",\"labels\":[\"Q1\",\"Q2
 ```
 
 `Chart` is `AutoCloseable` -- use try-with-resources so the native handle is freed deterministically.
+
+## Linux: a required JVM environment variable
+
+glibc only reserves a small surplus for thread-local storage requested by libraries loaded after process startup (which is how JNA loads native libraries, via `dlopen`). This `cdylib`'s TLS usage exceeds that default surplus, so loading it on Linux fails with:
+
+```
+UnsatisfiedLinkError: ... cannot allocate memory in static TLS block
+```
+
+This can only be fixed before the JVM starts (the dynamic linker reads it once, at process exec). Set it in the environment of whatever launches `java`:
+
+```
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x1000 java -jar yourapp.jar
+```
+
+`Api` detects this specific failure and rethrows a clearer error pointing here, instead of the bare `UnsatisfiedLinkError`. Not needed on Windows or macOS.
