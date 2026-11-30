@@ -352,9 +352,16 @@ jobs:
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
+      # glibc only reserves a small surplus for TLS blocks requested by
+      # libraries loaded later via dlopen (which is how JNA loads native
+      # libraries), and the default is too small for this cdylib -- without
+      # this, loading it on Linux fails with "cannot allocate memory in
+      # static TLS block". See v2/java/README.md.
       - name: Test
         working-directory: v2/java
         run: mvn -B test
+        env:
+          GLIBC_TUNABLES: glibc.rtld.optional_static_tls=0x1000
 
       - name: Deploy to Maven Central
         working-directory: v2/java
@@ -362,4 +369,5 @@ jobs:
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          GLIBC_TUNABLES: glibc.rtld.optional_static_tls=0x1000
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
