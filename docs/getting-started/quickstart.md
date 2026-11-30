@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded',function(){if(window.hljs)document.
 <button class="sp-tb" onclick="spTab('qs-install','qs-install-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-install','qs-install-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-install','qs-install-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-install','qs-install-java',this)">Java</button>
 </div>
 <div id="qs-install-py" class="sp-tc sp-on"><pre><code class="language-bash">pip install seraplot</code></pre></div>
 <div id="qs-install-js" class="sp-tc"><pre><code class="language-bash">npm install seraplot</code></pre></div>
@@ -38,6 +39,11 @@ document.addEventListener('DOMContentLoaded',function(){if(window.hljs)document.
 npm install --save-dev @types/seraplot</code></pre></div>
 <div id="qs-install-rust" class="sp-tc"><pre><code class="language-bash">cargo add seraplot</code></pre></div>
 <div id="qs-install-r" class="sp-tc"><pre><code class="language-r">install.packages("seraplot")</code></pre></div>
+<div id="qs-install-java" class="sp-tc"><pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.github.feur25&lt;/groupId&gt;
+  &lt;artifactId&gt;seraplot&lt;/artifactId&gt;
+  &lt;version&gt;2.8.9&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></div>
 </div>
 
 <div class="qs-step"><div class="qs-step-num">2</div><h3>Build a chart</h3></div>
@@ -49,6 +55,7 @@ npm install --save-dev @types/seraplot</code></pre></div>
 <button class="sp-tb" onclick="spTab('qs-build','qs-build-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-build','qs-build-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-build','qs-build-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-build','qs-build-java',this)">Java</button>
 </div>
 <div id="qs-build-py" class="sp-tc sp-on"><pre><code class="language-python">import seraplot as sp
 
@@ -103,6 +110,13 @@ chart <- sp_bar(
   show_text = TRUE
 )
 chart$show()</code></pre></div>
+<div id="qs-build-java" class="sp-tc"><pre><code class="language-java">import io.github.feur25.seraplot.Api;
+import io.github.feur25.seraplot.Chart;
+
+Chart chart = Api.call("bar", "{\"title\":\"Sales by Region\","
+    + "\"labels\":[\"North\",\"South\",\"East\",\"West\"],"
+    + "\"values\":[120,85,200,140],\"gridlines\":true,\"show_text\":true}");
+chart.save("sales.html");</code></pre></div>
 </div>
 
 <div class="qs-tip"><strong>💡 Jupyter / notebook:</strong> the chart renders inline automatically — no <code>.show()</code> needed.</div>
@@ -116,6 +130,7 @@ chart$show()</code></pre></div>
 <button class="sp-tb" onclick="spTab('qs-save','qs-save-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-save','qs-save-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-save','qs-save-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-save','qs-save-java',this)">Java</button>
 </div>
 <div id="qs-save-py" class="sp-tc sp-on"><pre><code class="language-python">chart.save("sales.html")    # standalone HTML
 chart.save("sales.png")     # raster
@@ -132,6 +147,7 @@ chart.save("sales.svg")?;</code></pre></div>
 <div id="qs-save-r" class="sp-tc"><pre><code class="language-r">chart$save("sales.html")
 chart$save("sales.png")
 chart$save("sales.svg")</code></pre></div>
+<div id="qs-save-java" class="sp-tc"><pre><code class="language-java">chart.save("sales.html");</code></pre></div>
 </div>
 
 ## Where to next?
@@ -167,6 +183,7 @@ chart$save("sales.svg")</code></pre></div>
 <button class="sp-tb" onclick="spTab('qs-install-fr','qs-install-fr-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-install-fr','qs-install-fr-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-install-fr','qs-install-fr-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-install-fr','qs-install-fr-java',this)">Java</button>
 </div>
 <div id="qs-install-fr-py" class="sp-tc sp-on"><pre><code class="language-bash">pip install seraplot</code></pre></div>
 <div id="qs-install-fr-js" class="sp-tc"><pre><code class="language-bash">npm install seraplot</code></pre></div>
@@ -174,6 +191,11 @@ chart$save("sales.svg")</code></pre></div>
 npm install --save-dev @types/seraplot</code></pre></div>
 <div id="qs-install-fr-rust" class="sp-tc"><pre><code class="language-bash">cargo add seraplot</code></pre></div>
 <div id="qs-install-fr-r" class="sp-tc"><pre><code class="language-r">install.packages("seraplot")</code></pre></div>
+<div id="qs-install-fr-java" class="sp-tc"><pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.github.feur25&lt;/groupId&gt;
+  &lt;artifactId&gt;seraplot&lt;/artifactId&gt;
+  &lt;version&gt;2.8.9&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></div>
 </div>
 
 <div class="qs-step"><div class="qs-step-num">2</div><h3>Construire un graphique</h3></div>
@@ -185,6 +207,7 @@ npm install --save-dev @types/seraplot</code></pre></div>
 <button class="sp-tb" onclick="spTab('qs-build-fr','qs-build-fr-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-build-fr','qs-build-fr-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-build-fr','qs-build-fr-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-build-fr','qs-build-fr-java',this)">Java</button>
 </div>
 <div id="qs-build-fr-py" class="sp-tc sp-on"><pre><code class="language-python">import seraplot as sp
 
@@ -239,6 +262,13 @@ chart <- sp_bar(
   show_text = TRUE
 )
 chart$show()</code></pre></div>
+<div id="qs-build-fr-java" class="sp-tc"><pre><code class="language-java">import io.github.feur25.seraplot.Api;
+import io.github.feur25.seraplot.Chart;
+
+Chart chart = Api.call("bar", "{\"title\":\"Ventes par région\","
+    + "\"labels\":[\"Nord\",\"Sud\",\"Est\",\"Ouest\"],"
+    + "\"values\":[120,85,200,140],\"gridlines\":true,\"show_text\":true}");
+chart.save("ventes.html");</code></pre></div>
 </div>
 
 <div class="qs-tip"><strong>💡 Jupyter / notebook :</strong> le graphique s'affiche automatiquement — pas besoin d'appeler <code>.show()</code>.</div>
@@ -252,6 +282,7 @@ chart$show()</code></pre></div>
 <button class="sp-tb" onclick="spTab('qs-save-fr','qs-save-fr-ts',this)">TypeScript</button>
 <button class="sp-tb" onclick="spTab('qs-save-fr','qs-save-fr-rust',this)">Rust</button>
 <button class="sp-tb" onclick="spTab('qs-save-fr','qs-save-fr-r',this)">R</button>
+<button class="sp-tb" onclick="spTab('qs-save-fr','qs-save-fr-java',this)">Java</button>
 </div>
 <div id="qs-save-fr-py" class="sp-tc sp-on"><pre><code class="language-python">chart.save("ventes.html")   # HTML autonome
 chart.save("ventes.png")    # raster
@@ -268,6 +299,7 @@ chart.save("ventes.svg")?;</code></pre></div>
 <div id="qs-save-fr-r" class="sp-tc"><pre><code class="language-r">chart$save("ventes.html")
 chart$save("ventes.png")
 chart$save("ventes.svg")</code></pre></div>
+<div id="qs-save-fr-java" class="sp-tc"><pre><code class="language-java">chart.save("ventes.html");</code></pre></div>
 </div>
 
 ## Et après ?
