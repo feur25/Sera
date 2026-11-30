@@ -17,6 +17,9 @@ SeraPlot ships as a compiled Rust extension (`.pyd` / `.so`) bundled in the whee
 <button class="sp-inst-tab on" onclick="spInst('en','pip',this)">📦 pip</button>
 <button class="sp-inst-tab" onclick="spInst('en','uv',this)">⚡ uv</button>
 <button class="sp-inst-tab" onclick="spInst('en','conda',this)">🐍 conda</button>
+<button class="sp-inst-tab" onclick="spInst('en','npm',this)">📦 npm</button>
+<button class="sp-inst-tab" onclick="spInst('en','nuget',this)">🧩 NuGet</button>
+<button class="sp-inst-tab" onclick="spInst('en','maven',this)">☕ Maven</button>
 </div>
 <div class="sp-inst-body">
 
@@ -44,6 +47,28 @@ SeraPlot ships as a compiled Rust extension (`.pyd` / `.so`) bundled in the whee
 <pre><code class="language-yaml">dependencies:
   - pip:
     - seraplot</code></pre>
+</div>
+
+<div id="sp-inst-en-npm" class="sp-inst-pane">
+<p class="sp-inst-desc">The Rust core compiled to WebAssembly, called directly — no server, no bridge:</p>
+<pre><code class="language-bash">npm install seraplot</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Supports Node.js 18, 20, 22 and 24.</span></div>
+</div>
+
+<div id="sp-inst-en-nuget" class="sp-inst-pane">
+<p class="sp-inst-desc">P/Invoke bindings over the same compiled Rust library:</p>
+<pre><code class="language-bash">dotnet add package SeraPlot</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Targets .NET Framework 4.8, and .NET 6.0 through 10.0.</span></div>
+</div>
+
+<div id="sp-inst-en-maven" class="sp-inst-pane">
+<p class="sp-inst-desc">JNA bindings over the same compiled Rust library:</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.github.feur25&lt;/groupId&gt;
+  &lt;artifactId&gt;seraplot&lt;/artifactId&gt;
+  &lt;version&gt;2.8.9&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Supports Java 8 and newer.</span></div>
 </div>
 
 </div>
@@ -92,6 +117,9 @@ SeraPlot se distribue sous forme d'extension Rust compilée (`.pyd` / `.so`) inc
 <button class="sp-inst-tab on" onclick="spInst('fr','pip',this)">📦 pip</button>
 <button class="sp-inst-tab" onclick="spInst('fr','uv',this)">⚡ uv</button>
 <button class="sp-inst-tab" onclick="spInst('fr','conda',this)">🐍 conda</button>
+<button class="sp-inst-tab" onclick="spInst('fr','npm',this)">📦 npm</button>
+<button class="sp-inst-tab" onclick="spInst('fr','nuget',this)">🧩 NuGet</button>
+<button class="sp-inst-tab" onclick="spInst('fr','maven',this)">☕ Maven</button>
 </div>
 <div class="sp-inst-body">
 
@@ -119,6 +147,28 @@ SeraPlot se distribue sous forme d'extension Rust compilée (`.pyd` / `.so`) inc
 <pre><code class="language-yaml">dependencies:
   - pip:
     - seraplot</code></pre>
+</div>
+
+<div id="sp-inst-fr-npm" class="sp-inst-pane">
+<p class="sp-inst-desc">Le cœur Rust compilé en WebAssembly, appelé directement — pas de serveur, pas de pont :</p>
+<pre><code class="language-bash">npm install seraplot</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Compatible Node.js 18, 20, 22 et 24.</span></div>
+</div>
+
+<div id="sp-inst-fr-nuget" class="sp-inst-pane">
+<p class="sp-inst-desc">Liaisons P/Invoke vers la même bibliothèque Rust compilée :</p>
+<pre><code class="language-bash">dotnet add package SeraPlot</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Compatible .NET Framework 4.8, et .NET 6.0 à 10.0.</span></div>
+</div>
+
+<div id="sp-inst-fr-maven" class="sp-inst-pane">
+<p class="sp-inst-desc">Liaisons JNA vers la même bibliothèque Rust compilée :</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.github.feur25&lt;/groupId&gt;
+  &lt;artifactId&gt;seraplot&lt;/artifactId&gt;
+  &lt;version&gt;2.8.9&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<div class="sp-inst-note"><span>💡</span><span>Compatible Java 8 et plus récent.</span></div>
 </div>
 
 </div>
