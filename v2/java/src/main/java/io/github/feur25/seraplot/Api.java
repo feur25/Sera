@@ -1,5 +1,6 @@
 package io.github.feur25.seraplot;
 
+import com.sun.jna.Native;
 import com.sun.jna.Pointer;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,9 +11,25 @@ public final class Api {
         System.setProperty("jna.encoding", "UTF-8");
     }
 
-    private static final SeraPlotNative N = SeraPlotNative.INSTANCE;
+    private static final SeraPlotNative N = loadNative();
 
     private Api() {
+    }
+
+    private static SeraPlotNative loadNative() {
+        try {
+            return Native.load("seraplot", SeraPlotNative.class);
+        } catch (UnsatisfiedLinkError e) {
+            String msg = e.getMessage();
+            if (msg != null && msg.contains("static TLS block")) {
+                throw new UnsatisfiedLinkError("SeraPlot native library failed to load because of a "
+                    + "known glibc limitation when a shared library with thread-local storage is "
+                    + "loaded via dlopen (as JNA does) instead of at process startup. Relaunch the "
+                    + "JVM with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x1000 set in the "
+                    + "environment. Original error: " + msg);
+            }
+            throw e;
+        }
     }
 
     static String call(Pointer ptr) {

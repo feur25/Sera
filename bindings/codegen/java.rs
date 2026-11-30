@@ -4,10 +4,8 @@ pub(super) fn gen_java_native() -> String {
     let mut s = String::new();
     s.push_str(&format!("package {};\n\n", JAVA_PACKAGE));
     s.push_str("import com.sun.jna.Library;\n");
-    s.push_str("import com.sun.jna.Native;\n");
     s.push_str("import com.sun.jna.Pointer;\n\n");
-    s.push_str("interface SeraPlotNative extends Library {\n");
-    s.push_str("    SeraPlotNative INSTANCE = Native.load(\"seraplot\", SeraPlotNative.class);\n\n");
+    s.push_str("interface SeraPlotNative extends Library {\n\n");
     s.push_str("    void seraplot_free(Pointer ptr);\n\n");
     s.push_str("    Pointer sera_call(String name, String json);\n");
     s.push_str("    Pointer sera_list();\n");
@@ -47,6 +45,7 @@ pub(super) fn gen_java_native() -> String {
 pub(super) fn gen_java_api() -> String {
     let mut s = String::new();
     s.push_str(&format!("package {};\n\n", JAVA_PACKAGE));
+    s.push_str("import com.sun.jna.Native;\n");
     s.push_str("import com.sun.jna.Pointer;\n");
     s.push_str("import java.util.LinkedHashMap;\n");
     s.push_str("import java.util.List;\n");
@@ -55,8 +54,23 @@ pub(super) fn gen_java_api() -> String {
     s.push_str("    static {\n");
     s.push_str("        System.setProperty(\"jna.encoding\", \"UTF-8\");\n");
     s.push_str("    }\n\n");
-    s.push_str("    private static final SeraPlotNative N = SeraPlotNative.INSTANCE;\n\n");
+    s.push_str("    private static final SeraPlotNative N = loadNative();\n\n");
     s.push_str("    private Api() {\n");
+    s.push_str("    }\n\n");
+    s.push_str("    private static SeraPlotNative loadNative() {\n");
+    s.push_str("        try {\n");
+    s.push_str("            return Native.load(\"seraplot\", SeraPlotNative.class);\n");
+    s.push_str("        } catch (UnsatisfiedLinkError e) {\n");
+    s.push_str("            String msg = e.getMessage();\n");
+    s.push_str("            if (msg != null && msg.contains(\"static TLS block\")) {\n");
+    s.push_str("                throw new UnsatisfiedLinkError(\"SeraPlot native library failed to load because of a \"\n");
+    s.push_str("                    + \"known glibc limitation when a shared library with thread-local storage is \"\n");
+    s.push_str("                    + \"loaded via dlopen (as JNA does) instead of at process startup. Relaunch the \"\n");
+    s.push_str("                    + \"JVM with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=0x1000 set in the \"\n");
+    s.push_str("                    + \"environment. Original error: \" + msg);\n");
+    s.push_str("            }\n");
+    s.push_str("            throw e;\n");
+    s.push_str("        }\n");
     s.push_str("    }\n\n");
     s.push_str("    static String call(Pointer ptr) {\n");
     s.push_str("        if (ptr == null) return \"\";\n");

@@ -1,11 +1,9 @@
 package io.github.feur25.seraplot;
 
 import com.sun.jna.Library;
-import com.sun.jna.Native;
 import com.sun.jna.Pointer;
 
 interface SeraPlotNative extends Library {
-    SeraPlotNative INSTANCE = Native.load("seraplot", SeraPlotNative.class);
 
     void seraplot_free(Pointer ptr);
 
