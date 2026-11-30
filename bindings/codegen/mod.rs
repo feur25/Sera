@@ -150,8 +150,10 @@ fn collect_registered_fns(root: &Path) -> RegisteredFns {
 
 mod csharp;
 mod cpp;
+mod java;
 use csharp::gen_csharp;
 use cpp::gen_cpp_header;
+use java::{gen_java_api, gen_java_native};
 
 fn gen_wasm(f: &str, js: &str, module: &str) -> String {
     let mut s = String::new();
@@ -525,6 +527,20 @@ pub(crate) fn write_all(
         let _ = fs::create_dir_all(&cpp_dir);
         fs::write(cpp_dir.join("seraplot.g.h"), gen_cpp_header())
             .expect("write seraplot.g.h");
+
+        let java_dir = v2_root
+            .join("java")
+            .join("src")
+            .join("main")
+            .join("java")
+            .join("io")
+            .join("github")
+            .join("feur25")
+            .join("seraplot");
+        let _ = fs::create_dir_all(&java_dir);
+        fs::write(java_dir.join("SeraPlotNative.java"), gen_java_native())
+            .expect("write SeraPlotNative.java");
+        fs::write(java_dir.join("Api.java"), gen_java_api()).expect("write Api.java");
     }
 
     let chart_py_wrappers: Vec<String> = chart_fns
