@@ -59,10 +59,9 @@ impl ScriptRegistry {
         }
         let output = std::process::Command::new(&script.path)
             .args(&script.args)
-            .input(data)
             .output().map_err(|e| e.to_string())?;
         if !output.status.success() {
-            return Err(format!("script failed: {}", String::from_utf8_lossy(&output.stderr))));
+            return Err(format!("script failed: {}", String::from_utf8_lossy(&output.stderr)));
         }
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
