@@ -1,0 +1,421 @@
+import os
+import base64
+import streamlit as st
+import streamlit.components.v1 as components
+
+from constants import _DIR
+from builders.carbon_orbit  import build_canvas_masterpiece
+from builders.carbon_web    import build_canvas_flow, build_radial_web
+from builders.parallel      import build_parallel_full
+from builders.levers        import build_bubble_levers, build_hbar
+from builders.heatmap       import build_heatmap_grid
+from builders.pareto        import build_scatter_quality, build_radar3d
+from builders.constellation import build_star_scatter
+from builders.bigdata       import build_big_data
+from builders.system        import build_system_viz
+from builders.chronicle     import build_chronicle_river
+
+
+def _load(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+_UI = os.path.join(_DIR, "ui")
+_CSS         = _load(os.path.join(_UI, "styles.css"))
+_LEGEND_HTML = _load(os.path.join(_UI, "legend.html"))
+_LEGEND_JS   = _load(os.path.join(_UI, "legend.js"))
+
+_BANNER_PATH = os.path.join(_DIR, "..", "wp9904465-data-analysis-wallpapers.jpg")
+with open(_BANNER_PATH, "rb") as _f:
+    _BANNER_SRC = "data:image/jpeg;base64," + base64.b64encode(_f.read()).decode()
+
+
+_CANVAS_SYNC = (
+    "<script>(function(){"
+    "var st=document.createElement('style');"
+    "st.textContent='html,body{width:100%!important;overflow-x:hidden!important;}"
+    "#sp-canvas-root{transform-origin:top center!important;margin:0 auto!important;}';"
+    "document.head.appendChild(st);"
+    "function sy(){try{var fs=window.parent.document.querySelectorAll('iframe');"
+    "for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===window){"
+    "fs[i].style.height=document.body.style.height;break;}}}"
+    "catch(e){}}"
+    "sy();window.addEventListener('resize',sy,{passive:true});"
+    "})();</script>"
+)
+
+
+def render(chart, height):
+    components.html(chart.html, height=height, scrolling=False)
+
+
+_ORBIT_REVEAL = (
+    "<script>(function(){"
+    "var root=document.getElementById('sp-canvas-root');if(!root)return;"
+    "var divs=Array.from(root.querySelectorAll('div[style*=\"clip-path:circle\"]'));"
+    "if(divs.length<2)return;"
+    "divs.sort(function(a,b){return parseFloat(a.style.left)-parseFloat(b.style.left);});"
+    "var Ld=divs[0],Rd=divs[divs.length-1];"
+    "var allSvg=root.querySelectorAll('svg');"
+    "var svg=allSvg[allSvg.length-1];"
+    "var LsEl=[],RsEl=[];"
+    "if(svg){"
+      "svg.querySelectorAll('circle').forEach(function(c){"
+        "var cx=parseFloat(c.getAttribute('cx')||0),r=parseFloat(c.getAttribute('r')||0);"
+        "if(r>150){if(cx<400)LsEl.push(c);else if(cx>1000)RsEl.push(c);}"
+      "});"
+      "svg.querySelectorAll('text').forEach(function(t){"
+        "var x=parseFloat(t.getAttribute('x')||0),y=parseFloat(t.getAttribute('y')||0);"
+        "if(x<200&&y<280)LsEl.push(t);"
+        "else if(x>1200&&y<280)RsEl.push(t);"
+        "else if(x>200&&x<460&&y>400&&y<480)LsEl.push(t);"
+        "else if(x>900&&x<1120&&y>400&&y<480)RsEl.push(t);"
+      "});"
+      "svg.querySelectorAll('line').forEach(function(ln){"
+        "var x1=parseFloat(ln.getAttribute('x1')||0),x2=parseFloat(ln.getAttribute('x2')||0);"
+        "var mx=Math.max(x1,x2),mn=Math.min(x1,x2);"
+        "if(mx<400)LsEl.push(ln);else if(mn>900&&mx<1200)RsEl.push(ln);"
+      "});"
+    "}"
+    "var TR='opacity 0.7s cubic-bezier(.22,.61,.36,1),transform 0.7s cubic-bezier(.22,.61,.36,1)';"
+    "function initDiv(d){d.style.cssText+=';transition:'+TR+';opacity:0;transform:scale(0.85);transform-origin:center center;background:#ffffff;';}"
+    "initDiv(Ld);initDiv(Rd);"
+    "LsEl.concat(RsEl).forEach(function(e){e.style.transition=TR;e.style.opacity='0';});"
+    "function applyState(d,els,on){"
+      "d.style.opacity=on?'1':'0';d.style.transform=on?'scale(1)':'scale(0.85)';"
+      "els.forEach(function(e){e.style.opacity=on?'1':'0';});"
+    "}"
+    "var step=0;"
+    "var LABELS=[['Profils Modèles →',''],['Emissions Sectorielles →','← Précédent'],['','← Précédent']];"
+    "function applyStep(){"
+      "applyState(Ld,LsEl,step>=1);"
+      "applyState(Rd,RsEl,step>=2);"
+      "var nx=LABELS[step][0],pv=LABELS[step][1];"
+      "bN.textContent=nx;bN.style.opacity=nx?'1':'0';bN.style.pointerEvents=nx?'auto':'none';"
+      "bP.textContent=pv;bP.style.opacity=pv?'1':'0';bP.style.pointerEvents=pv?'auto':'none';"
+    "}"
+    "var bar=document.createElement('div');"
+    "bar.style.cssText='position:absolute;bottom:22px;left:0;right:0;display:flex;"
+      "justify-content:center;align-items:center;gap:14px;z-index:10000;pointer-events:none;';"
+    "function mkBtn(){"
+      "var b=document.createElement('button');"
+      "b.style.cssText='pointer-events:auto;cursor:pointer;padding:9px 26px;"
+        "border-radius:24px;font-size:11.5px;font-weight:700;letter-spacing:0.8px;"
+        "font-family:-apple-system,BlinkMacSystemFont,sans-serif;"
+        "background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);"
+        "border:1.5px solid rgba(99,102,241,0.35);color:#3730a3;"
+        "box-shadow:0 2px 16px rgba(99,102,241,0.13),0 1px 4px rgba(0,0,0,0.07);"
+        "transition:background 0.18s,box-shadow 0.18s,transform 0.13s;';"
+      "b.onmouseenter=function(){this.style.background='rgba(238,240,255,0.92)';"
+        "this.style.boxShadow='0 4px 24px rgba(99,102,241,0.22),0 1px 4px rgba(0,0,0,0.09)';"
+        "this.style.transform='translateY(-1px)';};"
+      "b.onmouseleave=function(){this.style.background='rgba(255,255,255,0.72)';"
+        "this.style.boxShadow='0 2px 16px rgba(99,102,241,0.13),0 1px 4px rgba(0,0,0,0.07)';"
+        "this.style.transform='';};"
+      "b.style.transition+='opacity 0.25s';"
+      "return b;"
+    "}"
+    "var bP=mkBtn(),bN=mkBtn();"
+    "bP.onclick=function(){if(step>0){step--;applyStep();}};"
+    "bN.onclick=function(){if(step<2){step++;applyStep();}};"
+    "bar.appendChild(bP);bar.appendChild(bN);"
+    "root.appendChild(bar);"
+    "applyStep();"
+    "})();</script>"
+)
+
+
+def render_canvas(canvas, height, extra=""):
+    html = canvas.html
+    idx = html.rfind("</body>")
+    if idx >= 0:
+        html = html[:idx] + _CANVAS_SYNC + extra + html[idx:]
+    components.html(html, height=height, scrolling=False)
+
+
+
+_CHRONICLE_PRESENT = (
+    "<script>(function(){"
+    "var STEPS=["
+    "[305.0,480.0],[1060.0,480.0],"
+    "[320.0,1010.0],[1052.0,1010.0],"
+    "[325.0,1560.0],[1057.0,1560.0],"
+    "[360.0,2110.0],[1057.0,2110.0],"
+    "[374.0,2700.0],[1060.0,2700.0]"
+    "];"
+    "var S=1.3,VW=1440,VH=920,cur=0;"
+    "var root=document.getElementById('sp-canvas-root');if(!root)return;"
+    "root.style.setProperty('transform-origin','0 0','important');"
+    "root.style.margin='0';"
+    "document.documentElement.style.overflow='hidden';"
+    "document.documentElement.style.height=VH+'px';"
+    "document.body.style.overflow='hidden';"
+    "document.body.style.height=VH+'px';"
+    "function tx(cx,cy){"
+    "return'translate('+(VW/2-cx*S)+'px,'+(VH/2-cy*S)+'px) scale('+S+')';}"
+    "root.style.transition='none';"
+    "root.style.transform=tx(STEPS[0][0],STEPS[0][1]);"
+    "document.body.addEventListener('click',function(){"
+    "cur=(cur+1)%STEPS.length;"
+    "root.style.transition='transform 0.85s cubic-bezier(0.22,0.61,0.36,1)';"
+    "root.style.transform=tx(STEPS[cur][0],STEPS[cur][1]);"
+    "});"
+    "})();</script>"
+)
+
+
+st.set_page_config(
+    page_title="Pulse of AI · SeraPlot",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+st.markdown(
+    "<style>" + _CSS + "</style>" + _LEGEND_HTML,
+    unsafe_allow_html=True,
+)
+components.html("<script>" + _LEGEND_JS + "</script>", height=0)
+
+st.markdown(f"""
+<div class="hero">
+  <div class="hero-eyebrow">SeraPlot · Data Story · 2026</div>
+  <div class="hero-banner">
+    <img src="{_BANNER_SRC}" alt="Pulse of AI">
+  </div>
+  <div class="hero-sub">
+    Chaque requête envoyée à un grand modèle de langage consomme de l'eau, de l'électricité,
+    produit du CO₂. Cette visualisation cartographie l'empreinte environnementale complète
+    de 14 architectures d'IA — de la fabrication des puces à la fin de vie du matériel.
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-v">2.19M</div><div class="kpi-l">tCO₂e lifecycle</div></div>
+    <div class="kpi"><div class="kpi-v">14</div><div class="kpi-l">architectures</div></div>
+    <div class="kpi"><div class="kpi-v">×4 600</div><div class="kpi-l">video vs chat 8B</div></div>
+    <div class="kpi"><div class="kpi-v">48%</div><div class="kpi-l">evitable (bas carbone)</div></div>
+    <div class="kpi"><div class="kpi-v">7</div><div class="kpi-l">regions analysees</div></div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown('<div class="story-wrap">', unsafe_allow_html=True)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre I</div>
+  <div class="ch-title">Carbon Orbit — l'empreinte en une image</div>
+  <div class="ch-body">
+    Au centre : le cycle de vie complet de l'IA (Fabrication · Usage · Refroidissement · Fin de vie).
+    En orbite : les 14 modèles analysés, positionnés en cercle autour du sunburst.
+    <b>La taille de chaque nœud est proportionnelle à ses émissions</b> — Vidéo générative
+    dépasse MoE 160B de ×2,6. Les panneaux latéraux sont clippés en cercle et interactifs :
+    zoom molette, shift+clic pour comparer. Survolez le sunburst pour isoler les couches.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render_canvas(build_canvas_masterpiece(), 960, extra=_ORBIT_REVEAL)
+
+st.markdown("""
+<div class="pull-quote">
+  « La fabrication d'un seul GPU haut de gamme représente 300 kg de CO₂ — soit l'équivalent
+    de 1 500 inférences vidéo. L'empreinte hardware est structurellement invisibilisée. »
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre II</div>
+  <div class="ch-title">Carbon Web — le spectre d'émissions</div>
+  <div class="ch-body">
+    14 modèles positionnés sur un axe logarithmique d'émissions (abscisse) contre leur score
+    qualité (ordonnée). <b>La taille du nœud = volume d'émissions ; la barre teal = énergie
+    consommée.</b> Les courbes relient les modèles de même architecture.
+    À gauche : la zone optimale — à droite : la zone critique.
+    On lit en un coup d'œil que qualité et faible empreinte sont compatibles pour les petits modèles.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render_canvas(build_canvas_flow(), 600)
+
+st.markdown("""
+<div class="col-label" style="padding:0 24px 8px;font-size:11px;letter-spacing:2px;color:#64748b;">
+  EMISSIONS PAR INFÉRENCE — CLASSEMENT DES 14 MODÈLES
+</div>
+""", unsafe_allow_html=True)
+render(build_hbar(), 500)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre III</div>
+  <div class="ch-title">Carbon Radial — toile d'architectures</div>
+  <div class="ch-body">
+    Les 7 architectures rayonnent depuis le centre comme des axes d'un mandala.
+    Chaque modele est place sur l'axe de son architecture : plus il est loin du centre,
+    plus ses <b>emissions sont elevees</b>. La taille du nœud code son score qualite.
+    Les courbes relient les modeles de meme architecture ; les fils translucides
+    connectent les meilleurs elements de chaque architecture — revelant les analogies
+    inter-familles. Survol : tooltip interactif avec animation pulse.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render_canvas(build_radial_web(), 780)
+
+# st.markdown("""
+# <div class="chapter">
+#   <div class="ch-num">Chapitre II</div>
+#   <div class="ch-title">14 modèles, 5 dimensions — les profils parallèles</div>
+#   <div class="ch-body">
+#     Chaque fil représente un modèle tracé sur 5 axes simultanément : qualité, énergie, eau,
+#     émissions carbone, coût. Les modèles à gauche ont les <b>émissions les plus faibles</b>
+#     (Embedding 600M, Texte éco 2B). À droite, Vidéo générative et MoE 160B forment une
+#     classe à part — qualité supérieure mais empreinte 1000× plus lourde.
+#   </div>
+# </div>
+# """, unsafe_allow_html=True)
+
+# render(build_parallel_full(), 500)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre IV</div>
+  <div class="ch-title">Où et quand agir — leviers et efficacité</div>
+  <div class="ch-body">
+    Chaque levier est positionné selon son effort d'implémentation (abscisse) et son impact carbone
+    évité (ordonnée). <b>Les leviers en haut à gauche</b> sont les plus rentables.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render(build_bubble_levers(), 520)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre V</div>
+  <div class="ch-title">La fenêtre propre — matrice spatiotemporelle</div>
+  <div class="ch-body">
+    L'intensité carbone du réseau électrique varie de <b>×3 entre l'Afrique et l'Europe</b>
+    selon l'heure. Décaler les inférences intensives vers les heures creuses en zone bas-carbone
+    (Europe 2h–6h, Amérique du Nord minuit) réduit l'empreinte de 30 à 40% sans perte de qualité.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render(build_heatmap_grid(), 660)
+
+# st.markdown("""
+# <div class="chapter">
+#   <div class="ch-num">Chapitre V</div>
+#   <div class="ch-title">La frontière de Pareto et les profils d'efficacité</div>
+# </div>
+# <div class="two-col">
+#   <div><div class="col-label">Qualité vs log(Emissions) — frontière de Pareto</div></div>
+#   <div><div class="col-label">Radar d'efficacité globale — 5 modèles clés</div></div>
+# </div>
+# """, unsafe_allow_html=True)
+
+# c3, c4 = st.columns(2, gap="large")
+# with c3:
+#     render(build_scatter_quality(), 500)
+# with c4:
+#     render(build_radar3d(), 710)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre VI</div>
+  <div class="ch-title">Constellation de modèles — distribution événementielle</div>
+  <div class="ch-body">
+    Chaque satellite gravite autour du scatter principal : il représente <b>jusqu'à 60 événements réels</b>
+    de ce modèle, quality score vs log(émissions). Le trait relie le point agrégé dans le scatter central
+    à la distribution granulaire. Les modèles légers s'agrègent en bas à gauche ; les mastodontes
+    vidéo et MoE dérivent seuls dans le quadrant haut-droit.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render_canvas(build_star_scatter(), 1080)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre VII</div>
+  <div class="ch-title">Big data vers décision interactive</div>
+  <div class="ch-body">
+    Trois vues sur le même échantillon d'événements : un scatter tokens/latence avec régression,
+    la <b>tendance mensuelle</b> des émissions avec l'axe latence en surimpression, et la distribution
+    complète des latences. L'exploration directe du lac de données remplace les agrégats statiques.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+_bd = build_big_data()
+
+render_canvas(_bd[0], 590)
+render_canvas(_bd[1], 590)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre VIII</div>
+  <div class="ch-title">Anatomie du système — treemap, packing, tensions, couplages</div>
+  <div class="ch-body">
+    Quatre lectures du même graphe d'impact : le <b>treemap</b> révèle où le volume se concentre,
+    le <b>circle packing</b> en fait un portefeuille d'audit priorisé, le <b>diagramme de Venn</b>
+    expose les familles d'impacts qui se superposent dans chaque décision, et le <b>corrélogramme</b>
+    confirme que coût, latence, énergie et carbone bougent ensemble — contrairement à la qualité.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+_sv = build_system_viz()
+render(_sv[0], 680)
+_cp_html = _sv[1].html.replace(
+    "</head>",
+    "<style>text,tspan{font-weight:bold!important}</style></head>",
+    1,
+)
+components.html(_cp_html, height=740, scrolling=False)
+# render(_sv[2], 600)
+# render(_sv[3], 700)
+components.html("""<script>(function(){
+  function collapse(){
+    var doc=window.parent.document;
+    doc.querySelectorAll('[data-testid="stCustomComponentV1"]').forEach(function(slot){
+      var inner=slot.querySelector('div');
+      if(inner&&!inner.children.length){
+        slot.style.setProperty('height','0','important');
+        slot.style.setProperty('min-height','0','important');
+        slot.style.setProperty('overflow','hidden','important');
+        slot.style.setProperty('margin','0','important');
+        slot.style.setProperty('padding','0','important');
+      }
+    });
+  }
+  setTimeout(collapse,600);
+  setTimeout(collapse,1400);
+})();</script>""", height=0)
+
+st.markdown("""
+<div class="chapter">
+  <div class="ch-num">Chapitre IX</div>
+  <div class="ch-title">La Rivière Carbone — chronologie de l'empreinte</div>
+  <div class="ch-body">
+    Cinq stations sur un même fil : des <b>secteurs émetteurs</b> mondiaux aux <b>leviers d'action</b>
+    concrets, en passant par la galaxie des 14 architectures, la matrice horaire du réseau
+    et les perspectives clés. Chaque cercle est une donnée ; sa taille encode la magnitude,
+    sa couleur la catégorie. Les fils relient chaque point à la rivière centrale.
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+render_canvas(build_chronicle_river(), 920, extra=_CHRONICLE_PRESENT)
+
+st.markdown("""
+<div class="footer">
+  <b>Données</b> · Synthétique, aligné sur IEA 2023, MLCommons, Luccioni et al. (2023), AIE Electricity Report 2024.<br>
+  <b>Méthode</b> · Analyse cycle de vie (ACV) scopée matériel + usage. Émissions en gCO₂e (GWP100, AR6).<br>
+  <b>Outil</b> · SeraPlot v2.7 · Rust / PyO3 · © 2026
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown('</div>', unsafe_allow_html=True)

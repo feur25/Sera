@@ -1,0 +1,8 @@
+node_modules/
+*.vsix
+*.vsix.map
+out/*.js.map
+*.pyc
+__pycache__/
+*.log
+.vscode-test/

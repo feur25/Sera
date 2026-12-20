@@ -1,0 +1,38 @@
+[build-system]
+requires = ["maturin>=1.4,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "seraml"
+version = "1.0.0"
+description = "Machine learning library — Sera Framework (Rust core). Drop-in Scikit-learn replacement, 2–686× faster."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "feur25", email = "contact@seraplot.dev" }]
+keywords = ["machine-learning", "rust", "scikit-learn", "gradient-boosting", "random-forest", "svm", "clustering", "pca"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://feur25.github.io/sera/ml/index.html"
+Documentation = "https://feur25.github.io/sera/ml/index.html"
+Repository = "https://github.com/feur25/sera"
+"Bug Tracker" = "https://github.com/feur25/sera/issues"
+
+[tool.maturin]
+features = ["pyo3/extension-module"]

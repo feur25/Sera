@@ -1,0 +1,50 @@
+import os
+
+_DIR = os.path.dirname(os.path.abspath(__file__))
+
+BG  = "#060a14"
+BG2 = "#080d18"
+
+FABRICATION = "#6366f1"
+USAGE_C     = "#0891b2"
+COOLING_C   = "#0ea5e9"
+END_LIFE    = "#059669"
+DANGER      = "#e11d48"
+COMPLEX_C   = "#7c3aed"
+MODERATE    = "#d97706"
+
+INDIGO  = FABRICATION
+TEAL    = USAGE_C
+SKY     = COOLING_C
+EMERALD = END_LIFE
+ROSE    = DANGER
+VIOLET  = COMPLEX_C
+AMBER   = MODERATE
+
+PALETTE = [0x6366F1, 0x0891B2, 0x0EA5E9, 0x059669, 0xE11D48, 0x7C3AED, 0xD97706, 0xF59E0B]
+
+BASE = os.path.join(_DIR, "..", "GptDoc", "ai_environment_synthetic_datalake_v3") + os.sep
+
+ARCH_COLORS = {
+    "dense":                 FABRICATION,
+    "moe":                   COMPLEX_C,
+    "encoder_decoder":       USAGE_C,
+    "multimodal":            COOLING_C,
+    "diffusion":             MODERATE,
+    "diffusion_transformer": DANGER,
+    "encoder":               END_LIFE,
+}
+
+PHASE_COLORS = {
+    "Fabrication":     FABRICATION,
+    "Usage":           USAGE_C,
+    "Refroidissement": COOLING_C,
+    "Fin de vie":      END_LIFE,
+}
+
+PRIORITY_COLORS = {
+    "Gain rapide":             END_LIFE,
+    "Projet structurant":      FABRICATION,
+    "Optimisation secondaire": MODERATE,
+    "A challenger":            COOLING_C,
+}

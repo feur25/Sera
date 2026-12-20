@@ -1,0 +1,21 @@
+[package]
+name = "seraml"
+version = "1.0.0"
+edition = "2021"
+authors = ["feur25"]
+description = "Machine learning library — Sera Framework (Rust core). Drop-in Scikit-learn replacement, 2–686× faster."
+license = "MIT"
+repository = "https://github.com/feur25/sera"
+readme = "README.md"
+exclude = ["target/**"]
+
+[lib]
+name = "seraml"
+crate-type = ["cdylib"]
+
+[dependencies]
+seraplot = { path = "../v2", default-features = false, features = ["python"] }
+pyo3 = { version = "0.21", features = ["extension-module"] }
+
+[features]
+default = []
