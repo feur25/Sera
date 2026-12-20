@@ -392,12 +392,20 @@ pub fn apply_rotation(html: String, deg: i32) -> String {
     let css = format!(
         "<style>.sp-rot-wrap{{display:inline-block;position:relative;width:{cw}px;height:{ch}px;overflow:visible}}.sp-rot-inner{{position:absolute;top:50%;left:50%;width:{sw}px;height:{sh}px;transform:translate(-50%,-50%) rotate({deg}deg);transform-origin:center center}}.sp-rot-inner > svg{{display:block}}.sp-rot-inner svg text{{transform-box:fill-box;transform-origin:center;transform:rotate({counter}deg)}}</style>"
     );
-    let h = html.replacen("</head>", &format!("{}</head>", css), 1);
-    let h = h.replacen(
+    let style_injected = html.replacen("</head>", &format!("{}</head>", css), 1);
+    let mut h = style_injected.replacen(
         "border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04)\">",
         "border-radius:12px;overflow:visible;box-shadow:0 2px 8px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04)\"><div class=\"sp-rot-wrap\"><div class=\"sp-rot-inner\">",
         1,
     );
+    if h == style_injected {
+        h = style_injected.replacen(
+            "<div id=\"",
+            "<div class=\"sp-rot-wrap\"><div class=\"sp-rot-inner\"><div id=\"",
+            1,
+        );
+        h = h.replacen("</div></div></body>", "</div></div></div></div></body>", 1);
+    }
     h.replacen(
         "<div class=\"sp-sel-ov\"",
         "</div></div><div class=\"sp-sel-ov\"",

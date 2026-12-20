@@ -458,21 +458,32 @@ pub(crate) fn encode_forced(labels: &[String], colors: &[String]) -> String {
 
 pub(crate) fn extract_c3d_id(html: &str) -> Option<&str> {
     let start = html.find("class=\"c3w\"")?;
-    let id_attr = html[..start].rfind("id=\"")? + 4;
-    let rest = &html[id_attr..];
+    let before = &html[..start];
+    let id_attr = before.rfind("id=\"")?;
+    let id_start = id_attr + 4;
+    let rest = &html[id_start..];
     let end = rest.find('"')?;
+    if end == 0 {
+        return None;
+    }
     Some(&rest[..end])
 }
 
 pub(crate) fn extract_c3d_dims(html: &str) -> Option<(f64, f64)> {
     let cid = extract_c3d_id(html)?;
-    let start = html.find(&format!("id=\"{cid}\""))?;
-    let rel = html[start..].find("aspect-ratio:")? + "aspect-ratio:".len();
-    let seg_start = start + rel;
+    let needle = format!("id=\"{cid}\"");
+    let start = html.find(&needle)?;
+    let rel = html[start..].find("aspect-ratio:")?;
+    let seg_start = start + rel + "aspect-ratio:".len();
     let seg_end = seg_start + html[seg_start..].find('"')?;
     let seg = &html[seg_start..seg_end];
     let (w_s, h_s) = seg.split_once('/')?;
-    Some((w_s.trim().parse().ok()?, h_s.trim().parse().ok()?))
+    let w = w_s.trim().parse::<f64>().ok()?;
+    let h = h_s.trim().parse::<f64>().ok()?;
+    if w <= 0.0 || h <= 0.0 {
+        return None;
+    }
+    Some((w, h))
 }
 
 pub(crate) fn apply_3d_cfg(html: String, opts_json: &str) -> String {

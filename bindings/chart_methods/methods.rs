@@ -651,30 +651,13 @@ impl Chart {
                 &format!("{{\"hoverSlots\":{}}}", slots_json),
             ));
         }
-        let needle = "var data=";
-        let term = ";\n\n";
         let (deduped_json, imgs_js) = hover_dedup_images(slots_json);
-        let new_html = if let Some(pos) = self.html.find(needle) {
-            let start = pos + needle.len();
-            if let Some(end_rel) = self.html[start..].find(term) {
-                let data_term = if imgs_js.is_empty() {
-                    term.to_string()
-                } else {
-                    format!(";\nvar _hsImgs={};\n\n", imgs_js)
-                };
-                format!(
-                    "{}{}{}{}",
-                    &self.html[..start],
-                    deduped_json,
-                    data_term,
-                    &self.html[start + end_rel + term.len()..]
-                )
-            } else {
-                self.html.clone()
-            }
+        let data_term = if imgs_js.is_empty() {
+            ";\n\n".to_string()
         } else {
-            self.html.clone()
+            format!(";\nvar _hsImgs={};\n\n", imgs_js)
         };
+        let new_html = replace_data_json_block(&self.html, &deduped_json, &data_term);
         self.propagate(new_html)
     }
 
@@ -3347,4 +3330,28 @@ mod a11y_3d_tests {
         assert!(out.contains("aria-label=\"A Title\""));
         assert!(out.contains("title=\"A Description\""));
     }
+}
+
+fn replace_data_json_block(html: &str, new_json: &str, term: &str) -> String {
+    let needle = "var data=";
+    if let Some(pos) = html.find(needle) {
+        let start = pos + needle.len();
+        let mut end_rel = None;
+        for candidate in [";\n\n", ";\n", "\n\n", ";\n<script", ";\n</script"] {
+            if let Some(rel) = html[start..].find(candidate) {
+                end_rel = Some(rel);
+                break;
+            }
+        }
+        if let Some(rel) = end_rel {
+            let end = start + rel;
+            let mut out = String::with_capacity(html.len() + new_json.len());
+            out.push_str(&html[..start]);
+            out.push_str(new_json);
+            out.push_str(term);
+            out.push_str(&html[end + term.len()..]);
+            return out;
+        }
+    }
+    html.to_string()
 }

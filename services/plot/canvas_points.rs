@@ -58,8 +58,8 @@ pub struct SeriesChartEntry {
 }
 inventory::collect!(SeriesChartEntry);
 
-inventory::submit! { SeriesChartEntry { name: "build_line", threshold: 20 } }
-inventory::submit! { SeriesChartEntry { name: "build_line_chart", threshold: 20 } }
+inventory::submit! { SeriesChartEntry { name: "build_line", threshold: 3_000 } }
+inventory::submit! { SeriesChartEntry { name: "build_line_chart", threshold: 3_000 } }
 
 pub fn render_line_family_native(
     title: &str,

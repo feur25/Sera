@@ -237,19 +237,47 @@ fn extract_attr_range(html: &str, attr: &str) -> Option<(f64, f64)> {
 fn strip_existing_colorbar(html: &str) -> String {
     let marker = "box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.15)";
     let Some(marker_pos) = html.find(marker) else {
-        return html.to_string();
+        return strip_colorbar_by_structure(html);
     };
     let Some(div_start) = html[..marker_pos].rfind("<div") else {
-        return html.to_string();
+        return strip_colorbar_by_structure(html);
     };
     let Some(rel_end) = html[marker_pos..].find("</div>") else {
-        return html.to_string();
+        return strip_colorbar_by_structure(html);
     };
     let div_end = marker_pos + rel_end + "</div>".len();
     let mut out = String::with_capacity(html.len());
     out.push_str(&html[..div_start]);
     out.push_str(&html[div_end..]);
     out
+}
+
+fn strip_colorbar_by_structure(html: &str) -> String {
+    let needle = "background:linear-gradient(";
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    let mut removed_any = false;
+    while let Some(start) = rest.find(needle) {
+        let Some(div_start) = rest[..start].rfind("<div") else {
+            out.push_str(rest);
+            break;
+        };
+        let abs_start = div_start;
+        let end_needle = "</div>";
+        let Some(rel_end) = rest[start..].find(end_needle) else {
+            out.push_str(rest);
+            break;
+        };
+        let abs_end = start + rel_end + end_needle.len();
+        out.push_str(&rest[..abs_start]);
+        rest = &rest[abs_end..];
+        removed_any = true;
+    }
+    if removed_any {
+        out
+    } else {
+        html.to_string()
+    }
 }
 
 pub(crate) fn apply_colorbar(html: String, position: &str) -> String {
@@ -1233,20 +1261,53 @@ fn collect_series_colors(html: &str) -> Vec<(usize, String)> {
     collect_untagged_fill_colors(html)
 }
 
+fn replace_color_in_attrs(html: &str, old: &str, new: &str) -> String {
+    let fill_n = format!("fill=\"{}\"", old);
+    let stroke_n = format!("stroke=\"{}\"", old);
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    loop {
+        let fi = rest.find(&fill_n);
+        let si = rest.find(&stroke_n);
+        match (fi, si) {
+            (Some(f), Some(s)) if f <= s => {
+                out.push_str(&rest[..f]);
+                out.push_str(&fill_n.replace(old, new));
+                rest = &rest[f + fill_n.len()..];
+            }
+            (Some(_f), Some(s)) => {
+                out.push_str(&rest[..s]);
+                out.push_str(&stroke_n.replace(old, new));
+                rest = &rest[s + stroke_n.len()..];
+            }
+            (Some(f), None) => {
+                out.push_str(&rest[..f]);
+                out.push_str(&fill_n.replace(old, new));
+                rest = &rest[f + fill_n.len()..];
+            }
+            (None, Some(s)) => {
+                out.push_str(&rest[..s]);
+                out.push_str(&stroke_n.replace(old, new));
+                rest = &rest[s + stroke_n.len()..];
+            }
+            (None, None) => {
+                out.push_str(rest);
+                break;
+            }
+        }
+    }
+    out
+}
+
 pub(crate) fn apply_palette(html: String, colors: &[u32]) -> String {
     if colors.is_empty() {
         return html;
     }
     let pairs = collect_series_colors(&html);
     let mut out = html;
-    for (i, (_, old_color)) in pairs.iter().enumerate() {
-        let token = format!("@@SPPAL{}@@", i);
-        out = out.replace(old_color.as_str(), &token);
-    }
-    for (i, (series_idx, _)) in pairs.iter().enumerate() {
-        let token = format!("@@SPPAL{}@@", i);
+    for (_i, (series_idx, old_color)) in pairs.iter().enumerate() {
         let new_color = format!("#{:06x}", colors[series_idx % colors.len()] & 0xFFFFFF);
-        out = out.replace(&token, &new_color);
+        out = replace_color_in_attrs(&out, old_color, &new_color);
     }
     out
 }
@@ -1258,7 +1319,7 @@ pub(crate) fn apply_color_hex(html: String, color: &str) -> String {
     let pairs = collect_series_colors(&html);
     let mut out = html;
     for (_, old_color) in pairs {
-        out = out.replace(old_color.as_str(), color);
+        out = replace_color_in_attrs(&out, &old_color, color);
     }
     out
 }
