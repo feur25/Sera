@@ -21,6 +21,7 @@ pub use pulse::{chart_source_registry, firehose_registry, now_ms, push_registry,
 #[cfg(all(feature = "python", feature = "sera-pulse"))]
 pub use pulse::{anomaly_registry, features as pulse_features};
 pub mod models;
+pub mod pipeline;
 pub mod projection;
 pub mod renderers;
 pub mod scale_renderer;
