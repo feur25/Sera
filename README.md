@@ -1,5 +1,14 @@
 # Sera
 
+> [!IMPORTANT]
+> **Sera has moved to [SeraWorkspace/Sera-workspace](https://github.com/SeraWorkspace/Sera-workspace).** This repository is no longer updated: new releases, issues, discussions and pull requests all live there.
+>
+> - Official site and documentation: **https://seraworkspace.github.io/Sera-workspace/**
+> - Source code: https://github.com/SeraWorkspace/Sera-workspace
+> - Issues: https://github.com/SeraWorkspace/Sera-workspace/issues · Discussions: https://github.com/SeraWorkspace/Sera-workspace/discussions
+> - Packages: [PyPI](https://pypi.org/project/seraplot/) · [npm](https://www.npmjs.com/package/seraplot) · [NuGet](https://www.nuget.org/packages/SeraPlot) · [Maven Central](https://central.sonatype.com/artifact/io.github.feur25/seraplot)
+> - Tools: [Sera Desktop](https://github.com/SeraWorkspace/sera-desktop) · [VS Code extension](https://marketplace.visualstudio.com/items?itemName=feur25.seraplot-vscode) · [Notebook examples](https://github.com/SeraWorkspace/notebook-sera)
+
 Sera is a framework that combines three tools into one ecosystem, providing cross-tool features such as native CPU/GPU optimizations, memory allocation management, chunking systems, alias management, and more.
 
 The main goal of Sera is to be developed entirely in pure Rust, avoiding dependencies on external tools by providing a complete and self-contained ecosystem. The framework is designed with a more development-oriented approach, relying less on long method chains or complex callable patterns.
@@ -32,7 +41,7 @@ More than **90% of the codebase has been written manually**.
 The documentation, however, was greatly assisted by Claude in order to provide a complete and accessible documentation as quickly as possible.
 
 Documentation:
-https://feur25.github.io/Sera/introduction.html
+https://seraworkspace.github.io/Sera-workspace/introduction.html
 
 ## Commit History
 
@@ -40,4 +49,4 @@ Every commit, packed by week, sized by lines changed, colored by insertions vs. 
 
 ![Commit history graph](docs/theme/images/commit-history-preview.png)
 
-**<a href="https://feur25.github.io/Sera/commit-history.html" target="_blank" rel="noopener">Open the live, interactive version →</a>**
+**<a href="https://seraworkspace.github.io/Sera-workspace/commit-history.html" target="_blank" rel="noopener">Open the live, interactive version →</a>**
